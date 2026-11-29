@@ -1,0 +1,95 @@
+<resources>
+    <string name="app_name">Miss IA</string>
+
+    <!-- Creador -->
+    <string name="creator_miss_logo">Miss</string>
+    <string name="creator_loading">Cargando</string>
+    <string name="creator_error">No se pudo cargar el canon.</string>
+    <string name="creator_character_main">Personaje principal</string>
+    <string name="creator_character_companion">Personaje acompañante</string>
+    <string name="creator_pair_empty">Elegir personaje</string>
+    <string name="creator_select_character">Elegir a %1$s</string>
+    <string name="creator_select_scene">Elegir %1$s</string>
+    <string name="creator_select_ending">Elegir %1$s</string>
+    <string name="creator_selected">Elegido</string>
+    <string name="creator_dice">Elegir todo al azar</string>
+    <string name="creator_play">Jugar</string>
+
+    <!-- Cuentacuentos -->
+    <string name="storyteller_back">Volver</string>
+    <string name="storyteller_ending_icon">Final %1$s</string>
+    <string name="storyteller_finish">Terminar historia</string>
+    <string name="storyteller_continue">Continuar la aventura</string>
+    <string name="storyteller_wave_listening">Miss Lia está hablando. Toca para callarla.</string>
+    <string name="storyteller_wave_paused">Narración en pausa. Toca la onda para continuar.</string>
+    <string name="storyteller_wave_idle">Toca para escuchar otra vez el párrafo.</string>
+    <string name="storyteller_pause_narration">Pausar narración</string>
+    <string name="storyteller_resume_narration">Reanudar narración</string>
+    <string name="storyteller_replay_narration">Escuchar el párrafo otra vez</string>
+    <string name="storyteller_repeat_paragraph">Repetir el párrafo</string>
+    <string name="storyteller_scene">Escena: %1$s</string>
+    <string name="storyteller_composition">%1$s en %2$s con %3$s</string>
+    <string name="storyteller_composition_fallback">Imagen del cuento</string>
+    <string name="storyteller_generating">Miss está escribiendo tu cuento…</string>
+    <string name="storyteller_paragraph_progress">Párrafo %1$d de %2$d</string>
+    <string name="storyteller_next_paragraph">Párrafo siguiente</string>
+    <string name="storyteller_english_word">Palabra en inglés: %1$s</string>
+    <string name="storyteller_error">No se pudo preparar el cuento.</string>
+    <string name="storyteller_exit_continue">Seguir escuchando</string>
+    <string name="storyteller_exit_back">Volver a elegir</string>
+    <string name="storyteller_inspect_title">Inspección del párrafo</string>
+    <string name="storyteller_inspect_close">Cerrar</string>
+    <string name="storyteller_inspect_word">Palabra: %1$s (%2$s)</string>
+    <string name="storyteller_inspect_fallback">Cuento de respaldo (el modelo no está cargado).</string>
+    <string name="storyteller_calibration_title">Calibración</string>
+    <string name="storyteller_calibration_debug">Herramienta solo para debug</string>
+    <string name="storyteller_calibration_scale">Escala</string>
+    <string name="storyteller_calibration_dy">Desplazamiento vertical</string>
+    <string name="storyteller_calibration_save">Guardar canon.json</string>
+    <string name="storyteller_calibration_copy">Copiar JSON</string>
+    <string name="storyteller_calibration_copied">JSON copiado al portapapeles.</string>
+    <string name="storyteller_calibration_saved">Guardado en %1$s</string>
+    <string name="storyteller_calibration_error">No se pudo guardar el archivo.</string>
+    <string name="storyteller_calibration_close">Cerrar</string>
+    <string name="storyteller_calibration_hint">Mantén pulsada la imagen para abrir esta herramienta.</string>
+
+    <!-- Control parental (HU-11, HU-12, HU-13, HU-16, HU-17) -->
+    <string name="parental_gate_adults">ZONA DE ADULTOS</string>
+    <string name="parental_gate_title">Pausa para Familias</string>
+    <string name="parental_gate_hint">Mantén pulsado el candado durante 3 segundos.</string>
+    <string name="parental_gate_hold">Mantén pulsado tres segundos para entrar</string>
+    <string name="parental_gate_open">Ajustes para padres</string>
+    <string name="parental_gate_back">Volver a la lectura infantil</string>
+    <string name="parental_settings_back">Volver</string>
+    <string name="parental_settings_title">Ajustes Para Padres</string>
+    <string name="parental_settings_subtitle">Controla el tiempo de lectura y el aprendizaje de tu pequeño explorador.</string>
+    <string name="parental_english_title">Nivel de inglés</string>
+    <string name="parental_english_level1">Nivel 1 · Palabras</string>
+    <string name="parental_english_level2">Nivel 2 · Frases</string>
+    <string name="parental_english_level3">Nivel 3 · Oraciones</string>
+    <string name="parental_english_soon">Próximamente</string>
+    <string name="parental_english_active">Nivel activo</string>
+    <string name="parental_english_locked">Bloqueado por ahora</string>
+    <string name="parental_limit_title">Límite diario</string>
+    <string name="parental_limit_hint">Tiempo máximo de lectura al día.</string>
+    <string name="parental_limit_minutes">%1$d min</string>
+    <string name="parental_speed_title">Velocidad de narración</string>
+    <string name="parental_speed_paused">Pausada</string>
+    <string name="parental_speed_normal">Normal</string>
+    <string name="parental_speed_dynamic">Dinámica</string>
+    <string name="parental_speed_multiplier">%1$sx</string>
+    <string name="parental_data_title">Datos y almacenamiento</string>
+    <string name="parental_reset_history">Restablecer historial de cuentos</string>
+    <string name="parental_reset_hint">Borra los cuentos guardados, el vocabulario visto y el tiempo de uso de este dispositivo.</string>
+    <string name="parental_reset_confirm_title">¿Restablecer el historial?</string>
+    <string name="parental_reset_confirm_message">Se borrarán los cuentos guardados, el vocabulario visto y el tiempo de uso. Los personajes, lugares, finales y las 54 semillas se mantienen.</string>
+    <string name="parental_reset_confirm">Sí, restablecer</string>
+    <string name="parental_reset_cancel">Cancelar</string>
+    <string name="parental_reset_done">Historial restablecido.</string>
+    <string name="parental_back_to_stories">Volver al mundo de cuentos</string>
+
+    <!-- Descanso por límite diario (HU-12) -->
+    <string name="rest_title">Hasta mañana</string>
+    <string name="rest_message">Dulces sueños, pequeño explorador</string>
+    <string name="rest_open_parental">Ajustes para padres</string>
+</resources>

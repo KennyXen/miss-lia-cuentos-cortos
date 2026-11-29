@@ -1,0 +1,817 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 1,
+    "identityHash": "52dfbc343ec186c71bdc55d5a8cf8b34",
+    "entities": [
+      {
+        "tableName": "PERFIL",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `alias` TEXT NOT NULL, `avatar_key` TEXT NOT NULL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "alias",
+            "columnName": "alias",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "avatarKey",
+            "columnName": "avatar_key",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "AJUSTES",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`perfil_id` INTEGER NOT NULL, `limite_diario_min` INTEGER NOT NULL, `nivel_ingles_activo` INTEGER NOT NULL, PRIMARY KEY(`perfil_id`), FOREIGN KEY(`perfil_id`) REFERENCES `PERFIL`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "profileId",
+            "columnName": "perfil_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dailyLimitMin",
+            "columnName": "limite_diario_min",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "activeEnglishLevel",
+            "columnName": "nivel_ingles_activo",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "perfil_id"
+          ]
+        },
+        "foreignKeys": [
+          {
+            "table": "PERFIL",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "perfil_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "SESION_USO",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `perfil_id` INTEGER NOT NULL, `inicio` TEXT NOT NULL, `segundos` INTEGER NOT NULL, FOREIGN KEY(`perfil_id`) REFERENCES `PERFIL`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "profileId",
+            "columnName": "perfil_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "startTimestamp",
+            "columnName": "inicio",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "durationSeconds",
+            "columnName": "segundos",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_SESION_USO_perfil_id",
+            "unique": false,
+            "columnNames": [
+              "perfil_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_SESION_USO_perfil_id` ON `${TABLE_NAME}` (`perfil_id`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "PERFIL",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "perfil_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "VOCABULARIO_EN",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `ingles_en` TEXT NOT NULL, `glosa_es` TEXT NOT NULL, `tipo` TEXT NOT NULL, `nivel` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "englishWord",
+            "columnName": "ingles_en",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "spanishGloss",
+            "columnName": "glosa_es",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "wordType",
+            "columnName": "tipo",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "level",
+            "columnName": "nivel",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "VOCABULARIO_VISTO",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`perfil_id` INTEGER NOT NULL, `vocabulario_id` INTEGER NOT NULL, `veces` INTEGER NOT NULL, `ultima_vez` TEXT NOT NULL, PRIMARY KEY(`perfil_id`, `vocabulario_id`), FOREIGN KEY(`perfil_id`) REFERENCES `PERFIL`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`vocabulario_id`) REFERENCES `VOCABULARIO_EN`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "profileId",
+            "columnName": "perfil_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "vocabularyId",
+            "columnName": "vocabulario_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "timesSeen",
+            "columnName": "veces",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lastSeenTimestamp",
+            "columnName": "ultima_vez",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "perfil_id",
+            "vocabulario_id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_VOCABULARIO_VISTO_vocabulario_id",
+            "unique": false,
+            "columnNames": [
+              "vocabulario_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_VOCABULARIO_VISTO_vocabulario_id` ON `${TABLE_NAME}` (`vocabulario_id`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "PERFIL",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "perfil_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "VOCABULARIO_EN",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "vocabulario_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "ESCENARIO",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `codigo` TEXT NOT NULL, `nombre_oficial` TEXT NOT NULL, `nivel_min` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "code",
+            "columnName": "codigo",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "officialName",
+            "columnName": "nombre_oficial",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "minLevel",
+            "columnName": "nivel_min",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "PERSONAJE",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `codigo` TEXT NOT NULL, `nombre_oficial` TEXT NOT NULL, `nivel_min` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "code",
+            "columnName": "codigo",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "officialName",
+            "columnName": "nombre_oficial",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "minLevel",
+            "columnName": "nivel_min",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "TONO",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `codigo` TEXT NOT NULL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "code",
+            "columnName": "codigo",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "INICIO_HISTORIA",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `escenario_id` INTEGER NOT NULL, `tono_id` INTEGER NOT NULL, `variante` INTEGER NOT NULL, `parrafo_inicial` TEXT NOT NULL, `metadata_json` TEXT NOT NULL, FOREIGN KEY(`escenario_id`) REFERENCES `ESCENARIO`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`tono_id`) REFERENCES `TONO`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sceneId",
+            "columnName": "escenario_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "toneId",
+            "columnName": "tono_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "variant",
+            "columnName": "variante",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "initialParagraph",
+            "columnName": "parrafo_inicial",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "metadataJson",
+            "columnName": "metadata_json",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_INICIO_HISTORIA_escenario_id_tono_id_variante",
+            "unique": true,
+            "columnNames": [
+              "escenario_id",
+              "tono_id",
+              "variante"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_INICIO_HISTORIA_escenario_id_tono_id_variante` ON `${TABLE_NAME}` (`escenario_id`, `tono_id`, `variante`)"
+          },
+          {
+            "name": "index_INICIO_HISTORIA_tono_id",
+            "unique": false,
+            "columnNames": [
+              "tono_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_INICIO_HISTORIA_tono_id` ON `${TABLE_NAME}` (`tono_id`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "ESCENARIO",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "escenario_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "TONO",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "tono_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "CUENTO_RESPALDO",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `escenario_id` INTEGER NOT NULL, `tono_id` INTEGER NOT NULL, `parrafo1` TEXT NOT NULL, FOREIGN KEY(`escenario_id`) REFERENCES `ESCENARIO`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`tono_id`) REFERENCES `TONO`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sceneId",
+            "columnName": "escenario_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "toneId",
+            "columnName": "tono_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fullStoryTemplate",
+            "columnName": "parrafo1",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_CUENTO_RESPALDO_escenario_id_tono_id",
+            "unique": false,
+            "columnNames": [
+              "escenario_id",
+              "tono_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_CUENTO_RESPALDO_escenario_id_tono_id` ON `${TABLE_NAME}` (`escenario_id`, `tono_id`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "ESCENARIO",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "escenario_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "TONO",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "tono_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "CUENTO",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `perfil_id` INTEGER NOT NULL, `cuento_padre_id` INTEGER, `inicio_id` INTEGER, `escenario_id` INTEGER NOT NULL, `tono_id` INTEGER NOT NULL, `personaje_principal_id` INTEGER NOT NULL, `personaje_acomp_id` INTEGER NOT NULL, `vocabulario_id` INTEGER NOT NULL, `estado` TEXT NOT NULL, `resumen_generado` TEXT NOT NULL, `transicion_destino` TEXT NOT NULL, FOREIGN KEY(`perfil_id`) REFERENCES `PERFIL`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`cuento_padre_id`) REFERENCES `CUENTO`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL , FOREIGN KEY(`inicio_id`) REFERENCES `INICIO_HISTORIA`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL , FOREIGN KEY(`escenario_id`) REFERENCES `ESCENARIO`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`tono_id`) REFERENCES `TONO`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`personaje_principal_id`) REFERENCES `PERSONAJE`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`personaje_acomp_id`) REFERENCES `PERSONAJE`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`vocabulario_id`) REFERENCES `VOCABULARIO_EN`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "profileId",
+            "columnName": "perfil_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "parentStoryId",
+            "columnName": "cuento_padre_id",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "seedId",
+            "columnName": "inicio_id",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "sceneId",
+            "columnName": "escenario_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "toneId",
+            "columnName": "tono_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mainCharacterId",
+            "columnName": "personaje_principal_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "companionCharacterId",
+            "columnName": "personaje_acomp_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "vocabularyId",
+            "columnName": "vocabulario_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "status",
+            "columnName": "estado",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "generatedSummary",
+            "columnName": "resumen_generado",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "transitionTargetSceneCode",
+            "columnName": "transicion_destino",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_CUENTO_perfil_id",
+            "unique": false,
+            "columnNames": [
+              "perfil_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_CUENTO_perfil_id` ON `${TABLE_NAME}` (`perfil_id`)"
+          },
+          {
+            "name": "index_CUENTO_cuento_padre_id",
+            "unique": false,
+            "columnNames": [
+              "cuento_padre_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_CUENTO_cuento_padre_id` ON `${TABLE_NAME}` (`cuento_padre_id`)"
+          },
+          {
+            "name": "index_CUENTO_inicio_id",
+            "unique": false,
+            "columnNames": [
+              "inicio_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_CUENTO_inicio_id` ON `${TABLE_NAME}` (`inicio_id`)"
+          },
+          {
+            "name": "index_CUENTO_escenario_id",
+            "unique": false,
+            "columnNames": [
+              "escenario_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_CUENTO_escenario_id` ON `${TABLE_NAME}` (`escenario_id`)"
+          },
+          {
+            "name": "index_CUENTO_tono_id",
+            "unique": false,
+            "columnNames": [
+              "tono_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_CUENTO_tono_id` ON `${TABLE_NAME}` (`tono_id`)"
+          },
+          {
+            "name": "index_CUENTO_personaje_principal_id",
+            "unique": false,
+            "columnNames": [
+              "personaje_principal_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_CUENTO_personaje_principal_id` ON `${TABLE_NAME}` (`personaje_principal_id`)"
+          },
+          {
+            "name": "index_CUENTO_personaje_acomp_id",
+            "unique": false,
+            "columnNames": [
+              "personaje_acomp_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_CUENTO_personaje_acomp_id` ON `${TABLE_NAME}` (`personaje_acomp_id`)"
+          },
+          {
+            "name": "index_CUENTO_vocabulario_id",
+            "unique": false,
+            "columnNames": [
+              "vocabulario_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_CUENTO_vocabulario_id` ON `${TABLE_NAME}` (`vocabulario_id`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "PERFIL",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "perfil_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "CUENTO",
+            "onDelete": "SET NULL",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "cuento_padre_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "INICIO_HISTORIA",
+            "onDelete": "SET NULL",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "inicio_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "ESCENARIO",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "escenario_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "TONO",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "tono_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "PERSONAJE",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "personaje_principal_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "PERSONAJE",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "personaje_acomp_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "VOCABULARIO_EN",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "vocabulario_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "CUENTO_PARRAFO",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`cuento_id` INTEGER NOT NULL, `orden` INTEGER NOT NULL, `contenido` TEXT NOT NULL, `ingles` TEXT, PRIMARY KEY(`cuento_id`, `orden`), FOREIGN KEY(`cuento_id`) REFERENCES `CUENTO`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "storyId",
+            "columnName": "cuento_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "orderIndex",
+            "columnName": "orden",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "content",
+            "columnName": "contenido",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "englishWord",
+            "columnName": "ingles",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "cuento_id",
+            "orden"
+          ]
+        },
+        "foreignKeys": [
+          {
+            "table": "CUENTO",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "cuento_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '52dfbc343ec186c71bdc55d5a8cf8b34')"
+    ]
+  }
+}

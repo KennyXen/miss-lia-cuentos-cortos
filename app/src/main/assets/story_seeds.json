@@ -1,0 +1,66 @@
+{
+  "seeds": [
+    { "scene": "casita", "tone": "feliz", "variant": 1, "paragraph": "{P1} y {P2} juegan en la casita cuando encuentran una carta bajo la alfombra.", "objective": "que {P1} y {P2} lean la carta juntos y compartan una merienda" },
+    { "scene": "casita", "tone": "feliz", "variant": 2, "paragraph": "{P1} y {P2} despiertan con olor a pan en la casita. Alguien dejó una cesta en la puerta.", "objective": "que {P1} y {P2} descubran quién dejó la cesta y lo inviten a desayunar" },
+    { "scene": "casita", "tone": "aventura", "variant": 1, "paragraph": "{P1} y {P2} deciden explorar el desván de la casita y descubren una escalera secreta.", "objective": "que {P1} y {P2} sigan la escalera y resuelvan juntos un pequeño reto" },
+    { "scene": "casita", "tone": "aventura", "variant": 2, "paragraph": "{P1} y {P2} siguen unas huellas de barro por la casita hasta el jardín.", "objective": "que {P1} y {P2} sigan las huellas y ayuden a quien las dejó" },
+    { "scene": "casita", "tone": "sorpresa", "variant": 1, "paragraph": "{P1} y {P2} oyen un ruido suave en la casita. Una caja se mueve sola en la cocina.", "objective": "que {P1} y {P2} abran la caja y encuentren algo amable y raro" },
+    { "scene": "casita", "tone": "sorpresa", "variant": 2, "paragraph": "{P1} y {P2} encuentran una puerta pequeña detrás de la casita, pintada de azul.", "objective": "que {P1} y {P2} crucen la puerta y vuelvan con un recuerdo" },
+
+    { "scene": "panaderia", "tone": "feliz", "variant": 1, "paragraph": "{P1} y {P2} visitan la panadería y ayudan a doña Peta a decorar galletas.", "objective": "que {P1} y {P2} decoren galletas y compartan la más bonita" },
+    { "scene": "panaderia", "tone": "feliz", "variant": 2, "paragraph": "{P1} y {P2} llegan a la panadería y el horno todavía está caliente. Huele a canela.", "objective": "que {P1} y {P2} esperen el pan recién hecho y merienden juntos" },
+    { "scene": "panaderia", "tone": "aventura", "variant": 1, "paragraph": "{P1} y {P2} buscan la receta perdida de la panadería en el cajón de las cucharas.", "objective": "que {P1} y {P2} encuentren la receta y horneen algo sencillo" },
+    { "scene": "panaderia", "tone": "aventura", "variant": 2, "paragraph": "{P1} y {P2} llevan una bandeja de panecillos por la panadería y encuentran una puerta trasera.", "objective": "que {P1} y {P2} crucen la puerta y repartan los panecillos" },
+    { "scene": "panaderia", "tone": "sorpresa", "variant": 1, "paragraph": "{P1} y {P2} ven que en la panadería aparece un pastel que nadie horneó.", "objective": "que {P1} y {P2} averigüen de dónde salió el pastel" },
+    { "scene": "panaderia", "tone": "sorpresa", "variant": 2, "paragraph": "{P1} y {P2} encuentran una moneda brillante dentro de un pan en la panadería.", "objective": "que {P1} y {P2} devuelvan la moneda y reciban una sorpresa" },
+
+    { "scene": "huerto", "tone": "feliz", "variant": 1, "paragraph": "{P1} y {P2} riegan el huerto y descubren un brote nuevo entre las lechugas.", "objective": "que {P1} y {P2} cuiden el brote y vean cómo crece" },
+    { "scene": "huerto", "tone": "feliz", "variant": 2, "paragraph": "{P1} y {P2} recogen fresas en el huerto y llenan una cestita para compartir.", "objective": "que {P1} y {P2} repartan las fresas con sus amigos" },
+    { "scene": "huerto", "tone": "aventura", "variant": 1, "paragraph": "{P1} y {P2} siguen un camino de piedritas por el huerto y llegan a un espantapájaros.", "objective": "que {P1} y {P2} ayuden al espantapájaros a recuperar su sombrero" },
+    { "scene": "huerto", "tone": "aventura", "variant": 2, "paragraph": "{P1} y {P2} buscan la regadera perdida del huerto entre las calabazas.", "objective": "que {P1} y {P2} encuentren la regadera y rieguen todo el huerto" },
+    { "scene": "huerto", "tone": "sorpresa", "variant": 1, "paragraph": "{P1} y {P2} oyen un tintineo bajo la tierra del huerto.", "objective": "que {P1} y {P2} desentierren algo brillante y amable" },
+    { "scene": "huerto", "tone": "sorpresa", "variant": 2, "paragraph": "{P1} y {P2} ven que una flor del huerto cambia de color cuando la miran.", "objective": "que {P1} y {P2} descubran por qué cambia la flor" },
+
+    { "scene": "bosque", "tone": "feliz", "variant": 1, "paragraph": "{P1} y {P2} caminan por el bosque y encuentran un nido caído junto a un pino.", "objective": "que {P1} y {P2} devuelvan el nido a su rama" },
+    { "scene": "bosque", "tone": "feliz", "variant": 2, "paragraph": "{P1} y {P2} juntan hojas de colores en el bosque para hacer un collar.", "objective": "que {P1} y {P2} hagan el collar y lo regalen" },
+    { "scene": "bosque", "tone": "aventura", "variant": 1, "paragraph": "{P1} y {P2} siguen un sendero de bellotas por el bosque.", "objective": "que {P1} y {P2} sigan las bellotas y encuentren el árbol más alto" },
+    { "scene": "bosque", "tone": "aventura", "variant": 2, "paragraph": "{P1} y {P2} cruzan el bosque saltando troncos y buscan un claro escondido.", "objective": "que {P1} y {P2} lleguen al claro y encuentren un tesoro sencillo" },
+    { "scene": "bosque", "tone": "sorpresa", "variant": 1, "paragraph": "{P1} y {P2} oyen una canción muy suave entre los árboles del bosque.", "objective": "que {P1} y {P2} sigan la canción y conozcan a quien canta" },
+    { "scene": "bosque", "tone": "sorpresa", "variant": 2, "paragraph": "{P1} y {P2} encuentran una seta que brilla en la sombra del bosque.", "objective": "que {P1} y {P2} cuiden la seta y descubran por qué brilla" },
+
+    { "scene": "rio", "tone": "feliz", "variant": 1, "paragraph": "{P1} y {P2} llegan al río y ven una botella con un mensaje flotando.", "objective": "que {P1} y {P2} lean el mensaje y contesten con una sonrisa" },
+    { "scene": "rio", "tone": "feliz", "variant": 2, "paragraph": "{P1} y {P2} mojan los pies en el río y cuentan piedritas de colores.", "objective": "que {P1} y {P2} junten piedritas y hagan un dibujo en la arena" },
+    { "scene": "rio", "tone": "aventura", "variant": 1, "paragraph": "{P1} y {P2} saltan piedras en el río y encuentran una pluma azul en la orilla.", "objective": "que {P1} y {P2} devuelvan la pluma a su dueño" },
+    { "scene": "rio", "tone": "aventura", "variant": 2, "paragraph": "{P1} y {P2} construyen un barquito de hoja para navegar por el río.", "objective": "que {P1} y {P2} sigan el barquito y lo rescaten" },
+    { "scene": "rio", "tone": "sorpresa", "variant": 1, "paragraph": "{P1} y {P2} ven un pez que salta y deja un círculo de burbujas en el río.", "objective": "que {P1} y {P2} descubran qué hay bajo las burbujas" },
+    { "scene": "rio", "tone": "sorpresa", "variant": 2, "paragraph": "{P1} y {P2} encuentran una piedra que suena como una campanita en el río.", "objective": "que {P1} y {P2} averigüen por qué canta la piedra" },
+
+    { "scene": "arbol", "tone": "feliz", "variant": 1, "paragraph": "{P1} y {P2} suben al árbol grande y encuentran una casita de madera entre las ramas.", "objective": "que {P1} y {P2} arreglen la casita y merienden allí" },
+    { "scene": "arbol", "tone": "feliz", "variant": 2, "paragraph": "{P1} y {P2} descansan bajo el árbol y una hoja les cae justo en la nariz.", "objective": "que {P1} y {P2} jueguen con las hojas y se rían juntos" },
+    { "scene": "arbol", "tone": "aventura", "variant": 1, "paragraph": "{P1} y {P2} trepan al árbol y buscan el nido más alto de todas las ramas.", "objective": "que {P1} y {P2} suban con cuidado y lleguen a la copa" },
+    { "scene": "arbol", "tone": "aventura", "variant": 2, "paragraph": "{P1} y {P2} atan una cuerda al árbol para cruzar al otro lado del jardín.", "objective": "que {P1} y {P2} crucen la cuerda y ayuden a un amigo" },
+    { "scene": "arbol", "tone": "sorpresa", "variant": 1, "paragraph": "{P1} y {P2} ven una puerta diminuta en el tronco del árbol.", "objective": "que {P1} y {P2} toquen la puerta y reciban una visita" },
+    { "scene": "arbol", "tone": "sorpresa", "variant": 2, "paragraph": "{P1} y {P2} encuentran una caja de música colgada del árbol.", "objective": "que {P1} y {P2} den cuerda a la caja y bailen un poco" },
+
+    { "scene": "sendero", "tone": "feliz", "variant": 1, "paragraph": "{P1} y {P2} caminan por el sendero y encuentran dos caminos que no estaban ayer.", "objective": "que {P1} y {P2} elijan un camino y lleguen a un lugar lindo" },
+    { "scene": "sendero", "tone": "feliz", "variant": 2, "paragraph": "{P1} y {P2} siguen el sendero de piedras y llegan a un banco con un paraguas olvidado.", "objective": "que {P1} y {P2} devuelvan el paraguas y esperen a su dueño" },
+    { "scene": "sendero", "tone": "aventura", "variant": 1, "paragraph": "{P1} y {P2} siguen el sendero con una brújula de juguete.", "objective": "que {P1} y {P2} usen la brújula y lleguen a la meta" },
+    { "scene": "sendero", "tone": "aventura", "variant": 2, "paragraph": "{P1} y {P2} corren por el sendero siguiendo unas mariposas.", "objective": "que {P1} y {P2} sigan a las mariposas sin perderse" },
+    { "scene": "sendero", "tone": "sorpresa", "variant": 1, "paragraph": "{P1} y {P2} ven una sombrilla de colores en medio del sendero.", "objective": "que {P1} y {P2} miren bajo la sombrilla y encuentren algo" },
+    { "scene": "sendero", "tone": "sorpresa", "variant": 2, "paragraph": "{P1} y {P2} oyen pasos detrás de ellos en el sendero, pero no hay nadie.", "objective": "que {P1} y {P2} descubran quién los sigue en silencio" },
+
+    { "scene": "cueva", "tone": "feliz", "variant": 1, "paragraph": "{P1} y {P2} asoman a la cueva y escuchan un eco muy bajito.", "objective": "que {P1} y {P2} jueguen con el eco y se saluden" },
+    { "scene": "cueva", "tone": "feliz", "variant": 2, "paragraph": "{P1} y {P2} entran a la cueva con una linterna y ven dibujos en la pared.", "objective": "que {P1} y {P2} cuenten la historia de los dibujos" },
+    { "scene": "cueva", "tone": "aventura", "variant": 1, "paragraph": "{P1} y {P2} exploran la cueva con una linterna y buscan una salida nueva.", "objective": "que {P1} y {P2} encuentren la salida y vuelvan a casa" },
+    { "scene": "cueva", "tone": "aventura", "variant": 2, "paragraph": "{P1} y {P2} cruzan la cueva saltando charquitos.", "objective": "que {P1} y {P2} crucen sin mojarse y encuentren un tesoro" },
+    { "scene": "cueva", "tone": "sorpresa", "variant": 1, "paragraph": "{P1} y {P2} encuentran una piedra que brilla en el fondo de la cueva.", "objective": "que {P1} y {P2} descubran que la piedra es un caracol" },
+    { "scene": "cueva", "tone": "sorpresa", "variant": 2, "paragraph": "{P1} y {P2} oyen una vocecita que viene de la pared de la cueva.", "objective": "que {P1} y {P2} saluden a la vocecita y hagan un amigo" },
+
+    { "scene": "invernadero", "tone": "feliz", "variant": 1, "paragraph": "{P1} y {P2} entran al invernadero y las hojas brillan como si tuvieran rocío.", "objective": "que {P1} y {P2} rieguen las plantas y vean brillar las hojas" },
+    { "scene": "invernadero", "tone": "feliz", "variant": 2, "paragraph": "{P1} y {P2} buscan una flor azul en el invernadero y encuentran una regadera diminuta.", "objective": "que {P1} y {P2} rieguen la flor azul con la regadera" },
+    { "scene": "invernadero", "tone": "aventura", "variant": 1, "paragraph": "{P1} y {P2} cruzan el invernadero por un caminito de losas.", "objective": "que {P1} y {P2} lleguen al final del caminito y encuentren una planta nueva" },
+    { "scene": "invernadero", "tone": "aventura", "variant": 2, "paragraph": "{P1} y {P2} buscan la llave del invernadero entre las macetas.", "objective": "que {P1} y {P2} encuentren la llave y abran la puerta" },
+    { "scene": "invernadero", "tone": "sorpresa", "variant": 1, "paragraph": "{P1} y {P2} ven que una maceta del invernadero se mueve sola.", "objective": "que {P1} y {P2} miren dentro de la maceta y encuentren algo vivo" },
+    { "scene": "invernadero", "tone": "sorpresa", "variant": 2, "paragraph": "{P1} y {P2} oyen un tintineo entre las hojas del invernadero.", "objective": "que {P1} y {P2} sigan el tintineo y encuentren una campanita" }
+  ]
+}

@@ -1,0 +1,274 @@
+{
+  "stories": [
+    {
+      "scene": "casita",
+      "tone": "feliz",
+      "paragraphs": [
+        "{P1} y {P2} estaban en la casita cuando alguien tocó la puerta muy suavemente.",
+        "Al abrir, encontraron una cesta con pan caliente y una nota que decía: «Para compartir».",
+        "{P1} puso la mesa y {P2} cortó el pan en trozos iguales.",
+        "Comieron juntos y guardaron un trozo para el siguiente amigo que llegara. Al final, {P1} y {P2} dijeron juntos: «<en>{EN}</en>»."
+      ]
+    },
+    {
+      "scene": "casita",
+      "tone": "aventura",
+      "paragraphs": [
+        "{P1} y {P2} encontraron una escalera pequeña detrás de un armario de la casita.",
+        "Subieron despacio, contando cada escalón, hasta llegar a un desván lleno de cajas.",
+        "Entre las cajas había un mapa dibujado a mano que señalaba el jardín.",
+        "Siguieron el mapa y descubrieron un rincón secreto donde jugar toda la tarde. Y aprendieron una palabra nueva: <en>{EN}</en>."
+      ]
+    },
+    {
+      "scene": "casita",
+      "tone": "sorpresa",
+      "paragraphs": [
+        "{P1} y {P2} oyeron un ruido suave en la cocina de la casita.",
+        "Una caja pequeña se movía sola, muy despacio, sobre la mesa.",
+        "{P1} la abrió con cuidado y de dentro salió un pajarito de papel.",
+        "El pajarito voló hasta la ventana y les dejó una pluma de color azul. «<en>{EN}</en>», repitieron los dos, muy contentos."
+      ]
+    },
+    {
+      "scene": "panaderia",
+      "tone": "feliz",
+      "paragraphs": [
+        "{P1} y {P2} entraron a la panadería y doña Peta les pidió ayuda con las galletas.",
+        "Cada uno decoró tres galletas con puntitos de azúcar de colores.",
+        "{P1} hizo una galleta redonda y {P2} dibujó una carita sonriente.",
+        "Doña Peta les dio la galleta más bonita y ellos la partieron en dos. {P2} señaló el lugar y dijo: «<en>{EN}</en>»."
+      ]
+    },
+    {
+      "scene": "panaderia",
+      "tone": "aventura",
+      "paragraphs": [
+        "{P1} y {P2} buscaban la receta de la panadería en el cajón de las cucharas.",
+        "El cajón estaba lleno de papeles y ninguno parecía la receta.",
+        "{P1} miró arriba y {P2} miró abajo hasta que vieron un sobre pegado a la pared.",
+        "Con la receta en la mano hornearon panecillos y la panadería olió a canela. Al final, {P1} y {P2} dijeron juntos: «<en>{EN}</en>»."
+      ]
+    },
+    {
+      "scene": "panaderia",
+      "tone": "sorpresa",
+      "paragraphs": [
+        "{P1} y {P2} vieron un pastel en la panadería que nadie había horneado.",
+        "Tenía crema de colores y una vela que no estaba encendida.",
+        "{P1} miró la puerta y {P2} miró la ventana, pero no había nadie.",
+        "Entonces doña Peta salió de la trastienda y dijo: «¡Sorpresa, es para ustedes!». Y aprendieron una palabra nueva: <en>{EN}</en>."
+      ]
+    },
+    {
+      "scene": "huerto",
+      "tone": "feliz",
+      "paragraphs": [
+        "{P1} y {P2} regaron el huerto y vieron un brote nuevo entre las lechugas.",
+        "El brote era muy pequeñito y tenía dos hojas verdes.",
+        "{P1} le puso agua con cuidado y {P2} le hizo un cercadito con piedras.",
+        "Cada mañana volvían a verlo crecer y el huerto se llenó de flores. «<en>{EN}</en>», repitieron los dos, muy contentos."
+      ]
+    },
+    {
+      "scene": "huerto",
+      "tone": "aventura",
+      "paragraphs": [
+        "{P1} y {P2} buscaban la regadera del huerto entre las calabazas.",
+        "Había calabazas grandes, medianas y una muy pequeñita.",
+        "{P1} levantó una hoja y {P2} miró detrás de una maceta hasta encontrar la regadera.",
+        "Regaron todo el huerto y las plantas levantaron sus hojas contentas. {P2} señaló el lugar y dijo: «<en>{EN}</en>»."
+      ]
+    },
+    {
+      "scene": "huerto",
+      "tone": "sorpresa",
+      "paragraphs": [
+        "{P1} y {P2} oyeron un tintineo bajo la tierra del huerto.",
+        "Cavaron un poquito con las manos y encontraron una campanita.",
+        "La campanita sonó sola y una mariposa se posó en el hombro de {P1}.",
+        "{P2} sonrió y la mariposa voló hacia las flores del huerto. Al final, {P1} y {P2} dijeron juntos: «<en>{EN}</en>»."
+      ]
+    },
+    {
+      "scene": "bosque",
+      "tone": "feliz",
+      "paragraphs": [
+        "{P1} y {P2} caminaban por el bosque y encontraron un nido caído junto a un pino.",
+        "El nido tenía tres huevitos y estaba sano y entero.",
+        "{P1} sostuvo el nido y {P2} buscó la rama más segura.",
+        "Lo dejaron en su lugar y una mamá pájaro les cantó una canción. Y aprendieron una palabra nueva: <en>{EN}</en>."
+      ]
+    },
+    {
+      "scene": "bosque",
+      "tone": "aventura",
+      "paragraphs": [
+        "{P1} y {P2} siguieron un sendero de bellotas por el bosque.",
+        "Las bellotas los llevaron junto a un arroyo, luego a un tronco y después a un claro.",
+        "En el claro había un árbol muy alto con una casita de madera.",
+        "Subieron juntos y desde arriba vieron todo el bosque. «<en>{EN}</en>», repitieron los dos, muy contentos."
+      ]
+    },
+    {
+      "scene": "bosque",
+      "tone": "sorpresa",
+      "paragraphs": [
+        "{P1} y {P2} oyeron una canción muy suave entre los árboles del bosque.",
+        "La canción venía de un arbusto lleno de hojas.",
+        "{P1} apartó una rama y {P2} vio un pajarito que cantaba con los ojos cerrados.",
+        "Se quedaron quietecitos hasta que el pajarito terminó y les hizo una reverencia. {P2} señaló el lugar y dijo: «<en>{EN}</en>»."
+      ]
+    },
+    {
+      "scene": "rio",
+      "tone": "feliz",
+      "paragraphs": [
+        "{P1} y {P2} llegaron al río y vieron una botella con un mensaje flotando.",
+        "El mensaje decía: «Hoy es un buen día para sonreír».",
+        "{P1} sonrió y {P2} dibujó una carita en una piedra.",
+        "Dejaron la piedra en la orilla para que otro amigo la encontrara. Al final, {P1} y {P2} dijeron juntos: «<en>{EN}</en>»."
+      ]
+    },
+    {
+      "scene": "rio",
+      "tone": "aventura",
+      "paragraphs": [
+        "{P1} y {P2} saltaron piedras en el río y encontraron una pluma azul.",
+        "La pluma era suave y brillaba con el sol.",
+        "Siguieron las huellas del río hasta un junco donde un pato la esperaba.",
+        "Le devolvieron la pluma y el pato nadó contento a su lado. Y aprendieron una palabra nueva: <en>{EN}</en>."
+      ]
+    },
+    {
+      "scene": "rio",
+      "tone": "sorpresa",
+      "paragraphs": [
+        "{P1} y {P2} vieron un pez que saltó y dejó un círculo de burbujas.",
+        "Las burbujas subían y se convertían en pequeñas pompas de colores.",
+        "{P1} sopló una pompa y {P2} sopló otra más grande.",
+        "El pez volvió a saltar y todos jugaron con las pompas del río. «<en>{EN}</en>», repitieron los dos, muy contentos."
+      ]
+    },
+    {
+      "scene": "arbol",
+      "tone": "feliz",
+      "paragraphs": [
+        "{P1} y {P2} subieron al árbol grande y encontraron una casita de madera.",
+        "La casita tenía una ventanita y una puerta del tamaño de una mano.",
+        "{P1} barrió la entrada y {P2} puso una flor en la ventana.",
+        "Meriendaron allí arriba y el árbol les prestó su sombra. {P2} señaló el lugar y dijo: «<en>{EN}</en>»."
+      ]
+    },
+    {
+      "scene": "arbol",
+      "tone": "aventura",
+      "paragraphs": [
+        "{P1} y {P2} quisieron llegar a la copa del árbol más alto.",
+        "Subieron rama por rama, despacio y con cuidado.",
+        "{P1} ayudó a {P2} en un salto largo y {P2} señaló el último tronco.",
+        "Desde la copa vieron el huerto, el río y el sendero, todo pequeñito. Al final, {P1} y {P2} dijeron juntos: «<en>{EN}</en>»."
+      ]
+    },
+    {
+      "scene": "arbol",
+      "tone": "sorpresa",
+      "paragraphs": [
+        "{P1} y {P2} vieron una puerta diminuta en el tronco del árbol.",
+        "Tocaron la puerta tres veces y algo respondió con un «¡hola!».",
+        "De la puerta salió una ardilla con un sombrero de hoja.",
+        "La ardilla les mostró su casa y les regaló una bellota brillante. Y aprendieron una palabra nueva: <en>{EN}</en>."
+      ]
+    },
+    {
+      "scene": "sendero",
+      "tone": "feliz",
+      "paragraphs": [
+        "{P1} y {P2} caminaban por el sendero y encontraron dos caminos nuevos.",
+        "Uno iba hacia las flores y el otro hacia el árbol grande.",
+        "{P1} eligió las flores y {P2} lo siguió saltando.",
+        "Llegaron a un banco con sombra y se sentaron a mirar las mariposas. «<en>{EN}</en>», repitieron los dos, muy contentos."
+      ]
+    },
+    {
+      "scene": "sendero",
+      "tone": "aventura",
+      "paragraphs": [
+        "{P1} y {P2} siguieron el sendero con una brújula de juguete.",
+        "La brújula marcaba un camino y el sendero marcaba otro.",
+        "{P1} miró las piedras y {P2} miró las ramas hasta encontrar la señal correcta.",
+        "Llegaron a la meta justo cuando el sol se ponía. {P2} señaló el lugar y dijo: «<en>{EN}</en>»."
+      ]
+    },
+    {
+      "scene": "sendero",
+      "tone": "sorpresa",
+      "paragraphs": [
+        "{P1} y {P2} oyeron pasos detrás de ellos en el sendero.",
+        "Se giraron y no había nadie; solo una hoja que se movía.",
+        "{P1} miró hacia arriba y {P2} señaló una sombrilla de colores.",
+        "Bajo la sombrilla había una merienda preparada con dos sillas. Al final, {P1} y {P2} dijeron juntos: «<en>{EN}</en>»."
+      ]
+    },
+    {
+      "scene": "cueva",
+      "tone": "feliz",
+      "paragraphs": [
+        "{P1} y {P2} asomaron a la cueva y escucharon un eco muy bajito.",
+        "{P1} dijo «hola» y el eco respondió «hola».",
+        "{P2} dijo «¿jugamos?» y el eco respondió «¿jugamos?».",
+        "Se rieron tanto que el eco se rio con ellos. Y aprendieron una palabra nueva: <en>{EN}</en>."
+      ]
+    },
+    {
+      "scene": "cueva",
+      "tone": "aventura",
+      "paragraphs": [
+        "{P1} y {P2} entraron a la cueva con una linterna.",
+        "La luz alumbraba dibujos de animales en la pared.",
+        "{P1} siguió los dibujos y {P2} encontró una salida al fondo.",
+        "Salieron al otro lado y vieron un jardín lleno de flores. «<en>{EN}</en>», repitieron los dos, muy contentos."
+      ]
+    },
+    {
+      "scene": "cueva",
+      "tone": "sorpresa",
+      "paragraphs": [
+        "{P1} y {P2} encontraron una piedra que brillaba en el fondo de la cueva.",
+        "La piedra se movía muy despacio, como si respirara.",
+        "{P1} la miró de cerca y {P2} vio que era un caracol con concha de luz.",
+        "El caracol dejó un caminito brillante y los guió hasta la salida. {P2} señaló el lugar y dijo: «<en>{EN}</en>»."
+      ]
+    },
+    {
+      "scene": "invernadero",
+      "tone": "feliz",
+      "paragraphs": [
+        "{P1} y {P2} entraron al invernadero y las hojas brillaban con el rocío.",
+        "Había macetas altas, bajas y una con una flor azul.",
+        "{P1} trajo agua y {P2} regó la flor con cuidado.",
+        "La flor abrió sus pétalos y el invernadero se llenó de olor dulce. Al final, {P1} y {P2} dijeron juntos: «<en>{EN}</en>»."
+      ]
+    },
+    {
+      "scene": "invernadero",
+      "tone": "aventura",
+      "paragraphs": [
+        "{P1} y {P2} buscaban la llave del invernadero entre las macetas.",
+        "Revisaron las macetas rojas, las verdes y una muy grande.",
+        "{P1} miró dentro de la maceta grande y {P2} encontró la llave colgada de una hoja.",
+        "Abrieron la puerta y entraron a un rincón lleno de plantas nuevas. Y aprendieron una palabra nueva: <en>{EN}</en>."
+      ]
+    },
+    {
+      "scene": "invernadero",
+      "tone": "sorpresa",
+      "paragraphs": [
+        "{P1} y {P2} vieron que una maceta del invernadero se movía sola.",
+        "Se acercaron despacio y la maceta se detuvo.",
+        "{P1} miró dentro y {P2} vio dos ojos redondos que los miraban.",
+        "Era un pequeño ratón jardinero que salió a saludarlos. «<en>{EN}</en>», repitieron los dos, muy contentos."
+      ]
+    }
+  ]
+}

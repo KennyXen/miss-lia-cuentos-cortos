@@ -1,0 +1,10 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Light only: the app is for children and never uses a dark theme. -->
+    <style name="Base.Theme.Miss_Lia_v0" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/window_background</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
+    </style>
+
+    <style name="Theme.Miss_Lia_v0" parent="Base.Theme.Miss_Lia_v0" />
+</resources>

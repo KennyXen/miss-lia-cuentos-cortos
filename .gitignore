@@ -1,0 +1,85 @@
+# ---------------------------------------------------------------------------
+# Android / Gradle
+# ---------------------------------------------------------------------------
+.gradle/
+build/
+app/build/
+local.properties
+/local.properties
+*.iml
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+*.hprof
+*.log
+captures/
+.cxx/
+.externalNativeBuild/
+.kotlin/
+.navigation/
+freeline/
+.idea/
+
+# ---------------------------------------------------------------------------
+# Modelos de IA locales (nunca se versionan)
+# ---------------------------------------------------------------------------
+*.litertlm
+model.litertlm
+/model.litertlm
+*.task
+*.tflite
+*.gguf
+*.onnx
+*.bin
+*.safetensors
+*.pt
+*.pth
+
+# ---------------------------------------------------------------------------
+# Llaves, firma y secretos
+# ---------------------------------------------------------------------------
+*.jks
+*.keystore
+*.bks
+*.p12
+*.pfx
+*.pem
+*.key
+keystore.properties
+signing.properties
+secrets.properties
+.env
+.env.*
+*.secret
+google-services.json
+id_rsa*
+id_dsa*
+
+# ---------------------------------------------------------------------------
+# Basura del sistema, IDE y Python
+# ---------------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.fleet/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+
+# ---------------------------------------------------------------------------
+# Evidencia ligera y herramientas que sí se versionan
+# ---------------------------------------------------------------------------
+# demo/*.png (< 5 MB cada una), demo/*.mp4 y herramientas/*.ps1/*.py
+# forman parte del proyecto y deben permanecer rastreados.
+!demo/
+!demo/*.png
+!demo/*.mp4
+!herramientas/
+!herramientas/*.ps1
+!herramientas/*.py

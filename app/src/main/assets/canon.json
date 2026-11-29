@@ -1,0 +1,123 @@
+{
+  "characters": [
+    {
+      "id": "nico",
+      "displayName": "Nico",
+      "species": "zorrito",
+      "fullName": "Nico el Zorrito",
+      "aliases": ["zorrito", "zorro"],
+      "selectable": true,
+      "profile": "Zorrito travieso y aventurero, curioso y a veces apurado; lleva un pañuelo verde azulado. Su prisa o su curiosidad suele iniciar el problema.",
+      "scale": 1.0,
+      "dy": 0.0
+    },
+    {
+      "id": "kin",
+      "displayName": "Kin",
+      "species": "osito",
+      "fullName": "Kin el Osito",
+      "aliases": ["osito", "oso"],
+      "selectable": true,
+      "profile": "Osito sensato, prudente y ordenado; lleva overol azul y camiseta amarilla. Propone el paso cuidadoso.",
+      "scale": 1.0,
+      "dy": 0.0
+    },
+    {
+      "id": "toby",
+      "displayName": "Toby",
+      "species": "perrito",
+      "fullName": "Toby el Perrito",
+      "aliases": ["perrito", "perro", "cachorro"],
+      "selectable": true,
+      "profile": "Perrito leal y entusiasta, gran rastreador; lleva una gorrita verde oliva. Busca y sigue pistas.",
+      "scale": 1.0,
+      "dy": 0.0
+    },
+    {
+      "id": "coco",
+      "displayName": "Coco",
+      "species": "monito",
+      "fullName": "Coco el Monito",
+      "aliases": ["monito", "mono"],
+      "selectable": true,
+      "profile": "Monito curioso, acróbata y solidario; lleva una camiseta de rayas rojas y blancas. Trepa y salta.",
+      "scale": 1.0,
+      "dy": 0.0
+    },
+    {
+      "id": "tita",
+      "displayName": "Tita",
+      "species": "tortuguita",
+      "fullName": "Tita la Tortuguita",
+      "aliases": ["tortuguita", "tortuga"],
+      "selectable": true,
+      "profile": "Tortuguita que camina despacio pero piensa rapidísimo; lectora, con un libro azul. Resuelve con ideas.",
+      "scale": 1.0,
+      "dy": 0.0
+    },
+    {
+      "id": "rosi",
+      "displayName": "Rosi",
+      "species": "ardilla",
+      "fullName": "Rosi la Ardilla Jardinera",
+      "aliases": ["ardilla", "ardillita", "jardinera"],
+      "selectable": true,
+      "profile": "Ardilla alegre y trabajadora, jardinera; lleva sombrero de paja y una regadera. Cuida las plantas.",
+      "scale": 1.0,
+      "dy": 0.0
+    },
+    {
+      "id": "luna",
+      "displayName": "Luna",
+      "species": "ovejita",
+      "fullName": "Luna la Ovejita",
+      "aliases": ["ovejita", "oveja", "corderita"],
+      "selectable": true,
+      "profile": "Ovejita tierna y soñadora; lleva una chompa lila tejida. Imagina cosas lindas.",
+      "scale": 1.0,
+      "dy": 0.0
+    },
+    {
+      "id": "mia",
+      "displayName": "Mia",
+      "species": "gatita",
+      "fullName": "Mia la Gatita",
+      "aliases": ["gatita", "gata"],
+      "selectable": true,
+      "profile": "Gatita amigable, limpia y elegante; lleva botitas blancas y un lazo celeste. Cuida el orden y los detalles.",
+      "scale": 1.0,
+      "dy": 0.0
+    }
+  ],
+  "scenes": [
+    { "id": "casita", "name": "Casita" },
+    { "id": "panaderia", "name": "Panadería" },
+    { "id": "huerto", "name": "Huerto" },
+    { "id": "bosque", "name": "Bosque" },
+    { "id": "rio", "name": "Río" },
+    { "id": "arbol", "name": "Árbol" },
+    { "id": "sendero", "name": "Sendero" },
+    { "id": "cueva", "name": "Cueva" },
+    { "id": "invernadero", "name": "Invernadero" }
+  ],
+  "endings": [
+    {
+      "id": "feliz",
+      "name": "Final feliz",
+      "icon": "ic_sun",
+      "gradient": ["#FDE799", "#FFE294"]
+    },
+    {
+      "id": "aventura",
+      "name": "Aventura",
+      "icon": "ic_rocket",
+      "gradient": ["#C7D2FE", "#E9E3FF"]
+    },
+    {
+      "id": "sorpresa",
+      "name": "Sorpresa",
+      "icon": "ic_gift",
+      "gradient": ["#FFD2C2", "#FFE3D6"]
+    }
+  ]
+}
