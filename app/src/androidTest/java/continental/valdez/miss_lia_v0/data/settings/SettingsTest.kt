@@ -12,8 +12,9 @@ import continental.valdez.miss_lia_v0.data.local.entity.StoryParagraphEntity
 import continental.valdez.miss_lia_v0.data.local.entity.UsageSessionEntity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -58,8 +59,10 @@ class SettingsTest {
     }
 
     @After
-    fun tearDown() {
-        scope.cancel()
+    fun tearDown() = runBlocking {
+        // Wait for in-flight Room queries before closing the pool, otherwise
+        // close() disposes the connections under a running coroutine.
+        scope.coroutineContext[Job]?.cancelAndJoin()
         database.close()
     }
 
