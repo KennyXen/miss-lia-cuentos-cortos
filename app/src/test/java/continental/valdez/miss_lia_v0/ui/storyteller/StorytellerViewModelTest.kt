@@ -277,6 +277,9 @@ class StorytellerViewModelTest {
 
         advanceUntilIdle()
 
+        // The screen confirms the loading card is gone before the narration starts.
+        vm.onStoryVisible()
+
         assertEquals(1, narrator.intros.size)
         assertEquals(
             FakeStoryNarrator.Intro(mainName = "Nico", companionName = "Lúa", sceneName = "Bosque"),
@@ -298,6 +301,7 @@ class StorytellerViewModelTest {
         val narrator = FakeStoryNarrator()
         val vm = viewModel(RecordingEngine(generated(paragraphs = fourParagraphs)), narrator)
         advanceUntilIdle()
+        vm.onStoryVisible()
         narrator.finishIntro()
         advanceUntilIdle()
 
@@ -324,6 +328,7 @@ class StorytellerViewModelTest {
         val narrator = FakeStoryNarrator()
         val vm = viewModel(engine, narrator)
         advanceUntilIdle()
+        vm.onStoryVisible()
         narrator.finishIntro()
         advanceUntilIdle()
 
@@ -355,6 +360,7 @@ class StorytellerViewModelTest {
         val narrator = FakeStoryNarrator()
         val vm = viewModel(RecordingEngine(generated(paragraphs = fourParagraphs)), narrator)
         advanceUntilIdle()
+        vm.onStoryVisible()
         narrator.finishIntro()
         advanceUntilIdle()
 
@@ -372,6 +378,7 @@ class StorytellerViewModelTest {
         val narrator = FakeStoryNarrator()
         val vm = viewModel(RecordingEngine(generated(paragraphs = fourParagraphs)), narrator)
         advanceUntilIdle()
+        vm.onStoryVisible()
         narrator.finishIntro()
         advanceUntilIdle()
 
@@ -389,6 +396,7 @@ class StorytellerViewModelTest {
         val narrator = FakeStoryNarrator()
         val vm = viewModel(RecordingEngine(generated(paragraphs = fourParagraphs)), narrator)
         advanceUntilIdle()
+        vm.onStoryVisible()
         narrator.finishIntro()
         advanceUntilIdle()
         assertTrue(vm.uiState.value.isSpeaking)
@@ -453,6 +461,7 @@ class StorytellerViewModelTest {
         val narrator = FakeStoryNarrator()
         val vm = viewModel(RecordingEngine(generated(paragraphs = fourParagraphs)), narrator)
         advanceUntilIdle()
+        vm.onStoryVisible()
         narrator.finishIntro()
         advanceUntilIdle()
         repeat(4) {
