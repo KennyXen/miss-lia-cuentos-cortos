@@ -90,15 +90,15 @@
     }
   ],
   "scenes": [
-    { "id": "casita", "name": "Casita" },
-    { "id": "panaderia", "name": "Panadería" },
-    { "id": "huerto", "name": "Huerto" },
-    { "id": "bosque", "name": "Bosque" },
-    { "id": "rio", "name": "Río" },
-    { "id": "arbol", "name": "Árbol" },
-    { "id": "sendero", "name": "Sendero" },
-    { "id": "cueva", "name": "Cueva" },
-    { "id": "invernadero", "name": "Invernadero" }
+    { "id": "casita", "name": "Casita", "canonicalName": "la casita amarilla en la pradera" },
+    { "id": "panaderia", "name": "Panadería", "canonicalName": "la panadería de la aldea" },
+    { "id": "huerto", "name": "Huerto", "canonicalName": "el huerto de las calabazas" },
+    { "id": "bosque", "name": "Bosque", "canonicalName": "el bosque de los árboles altos" },
+    { "id": "rio", "name": "Río", "canonicalName": "la orilla del río cristalino" },
+    { "id": "arbol", "name": "Árbol", "canonicalName": "el árbol hueco del búho" },
+    { "id": "sendero", "name": "Sendero", "canonicalName": "el sendero de las montañas" },
+    { "id": "cueva", "name": "Cueva", "canonicalName": "la cueva de los ecos suaves" },
+    { "id": "invernadero", "name": "Invernadero", "canonicalName": "el invernadero de cristal" }
   ],
   "endings": [
     {

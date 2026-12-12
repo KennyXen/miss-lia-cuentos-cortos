@@ -6,10 +6,21 @@ import java.util.Locale
 /**
  * Deterministic gate between the model and the child.
  *
- * A reply is accepted only when it has the four paragraphs, the well-formed
- * `<en>word</en>` tag, `#RESUMEN#`, `#TRANSICION# origin -> destination` and
- * none of the forbidden words. Anything else is thrown away and the repository
- * reads a `CUENTO_RESPALDO` instead.
+ * Hard rules (a failure falls back to `CUENTO_RESPALDO`):
+ * - exactly four narrative paragraphs before the metadata markers;
+ * - at least one balanced `<en>...</en>` tag with clean content (one to three
+ *   short alphabetic words) and no unclosed tags;
+ * - no forbidden words anywhere, including inside the tags.
+ *
+ * Softer rules (repaired instead of rejected):
+ * - the English tag may differ from the chosen vocabulary word (plurals,
+ *   variants or another safe English word are accepted and flagged);
+ * - a missing, arrow-less, incomplete or non-moving `#TRANSICION#` is replaced
+ *   with the route the app already knows;
+ * - a missing or empty `#RESUMEN#` is rebuilt from the first clean sentence.
+ *
+ * Every repair or relaxation is reported through [ParsedStory.repairs] and
+ * [ParsedStory.wordMatchesTarget] so the repository can log it.
  */
 object StoryParserValidator {
 
@@ -18,12 +29,22 @@ object StoryParserValidator {
     const val TRANSITION_MARKER = "#TRANSICION#"
     const val TRANSITION_ARROW = "->"
 
+    /** Bound of a deterministic summary rebuilt from the first paragraph. */
+    const val FALLBACK_SUMMARY_MAX_LENGTH = 180
+
+    private const val MAX_ENGLISH_WORD_CHARS = 40
+    private const val MAX_ENGLISH_TOKEN_CHARS = 20
+
     data class ParsedStory(
         val paragraphs: List<String>,
         val summary: String,
         val transitionOrigin: String,
         val transitionDestination: String,
         val englishWord: String,
+        /** False when the story teaches a different (but safe) English word. */
+        val wordMatchesTarget: Boolean = true,
+        /** Human readable metadata repairs performed by the validator. */
+        val repairs: List<String> = emptyList(),
     )
 
     sealed interface Result {
@@ -32,9 +53,13 @@ object StoryParserValidator {
     }
 
     private val blankLine = Regex("\\n[ \\t]*\\n")
-    private val englishTag = Regex("<en>([^<>\\n]+)</en>")
-    private val englishOpening = Regex("<\\s*en\\b")
-    private val englishWordShape = Regex("[A-Za-z][A-Za-z'\\- ]*")
+    private val whitespace = Regex("\\s+")
+    private val sentenceSplit = Regex("(?<=[.!?…][»\"')]?)\\s+")
+    private val englishTag = Regex("<en>([^<>\\n]+)</en>", RegexOption.IGNORE_CASE)
+    private val englishOpening = Regex("<\\s*en\\b", RegexOption.IGNORE_CASE)
+    private val englishClosing = Regex("</\\s*en\\b", RegexOption.IGNORE_CASE)
+    private val englishWordShape =
+        Regex("[A-Za-z][A-Za-z'\\-]*(?: [A-Za-z][A-Za-z'\\-]*){0,2}")
     private val accents = Regex("\\p{Mn}+")
 
     /**
@@ -54,71 +79,121 @@ object StoryParserValidator {
 
     private val forbidden = Regex("\\b(" + forbiddenWords.joinToString("|") + ")\\b")
 
-    fun validate(raw: String, expectedEnglishWord: String? = null): Result {
+    fun validate(
+        raw: String,
+        expectedEnglishWord: String? = null,
+        expectedTransitionOrigin: String? = null,
+        expectedTransitionDestination: String? = null,
+    ): Result {
         val text = raw.replace("\r\n", "\n").replace('\r', '\n').trim()
         if (text.isEmpty()) return Result.Invalid("respuesta vacía")
 
         val summaryIndex = text.indexOf(SUMMARY_MARKER)
-        if (summaryIndex < 0) return Result.Invalid("falta $SUMMARY_MARKER")
+        val transitionIndex = text.indexOf(TRANSITION_MARKER)
+        val bodyEnd = listOfNotNull(
+            summaryIndex.takeIf { it >= 0 },
+            transitionIndex.takeIf { it >= 0 },
+        ).minOrNull() ?: text.length
 
-        val body = text.substring(0, summaryIndex).trim()
-        val tail = text.substring(summaryIndex + SUMMARY_MARKER.length)
-
-        val transitionIndex = tail.indexOf(TRANSITION_MARKER)
-        if (transitionIndex < 0) return Result.Invalid("falta $TRANSITION_MARKER")
-
-        val summary = tail.substring(0, transitionIndex).trim()
-        if (summary.isEmpty()) return Result.Invalid("resumen vacío")
-
-        val transitionText = tail.substring(transitionIndex + TRANSITION_MARKER.length).trim()
-        val transitionLine = transitionText.lineSequence()
-            .firstOrNull { it.isNotBlank() }
-            ?.trim()
-            .orEmpty()
-        if (transitionLine.isEmpty()) return Result.Invalid("transición vacía")
-
-        val transitionParts = transitionLine.split(TRANSITION_ARROW, limit = 2)
-        if (transitionParts.size != 2) {
-            return Result.Invalid("la transición no usa $TRANSITION_ARROW")
-        }
-        val origin = transitionParts[0].trim()
-        val destination = transitionParts[1].trim()
-        if (origin.isEmpty() || destination.isEmpty()) {
-            return Result.Invalid("transición incompleta")
-        }
-        if (origin.equals(destination, ignoreCase = true)) {
-            return Result.Invalid("la transición no cambia de lugar")
-        }
-
-        if (body.contains(SUMMARY_MARKER) || body.contains(TRANSITION_MARKER)) {
-            return Result.Invalid("marcadores fuera de orden")
-        }
-
+        val body = text.substring(0, bodyEnd).trim()
         val paragraphs = body.split(blankLine)
             .map { it.trim() }
             .filter { it.isNotEmpty() }
+            // Separator-only lines ("***", "---") are not narrative paragraphs.
+            .filter { paragraph -> paragraph.any { it.isLetter() } }
         if (paragraphs.size != PARAGRAPHS_REQUIRED) {
             return Result.Invalid(
                 "se esperaban $PARAGRAPHS_REQUIRED párrafos y hay ${paragraphs.size}",
             )
         }
 
-        val tags = englishTag.findAll(body).toList()
-        val openings = englishOpening.findAll(body).count()
-        if (tags.size != 1 || openings != 1) {
-            return Result.Invalid("la etiqueta <en> no está bien formada")
+        val repairs = mutableListOf<String>()
+
+        val expectedOrigin = expectedTransitionOrigin?.trim()?.takeIf { it.isNotEmpty() }
+        val expectedDestination = expectedTransitionDestination?.trim()?.takeIf { it.isNotEmpty() }
+
+        var origin = ""
+        var destination = ""
+        val transitionLine = if (transitionIndex >= 0) {
+            text.substring(transitionIndex + TRANSITION_MARKER.length).trim()
+                .lineSequence()
+                .firstOrNull { it.isNotBlank() }
+                ?.trim()
+                .orEmpty()
+        } else {
+            ""
         }
-        val word = tags.single().groupValues[1].trim()
-        if (!englishWordShape.matches(word)) {
-            return Result.Invalid("palabra en inglés no válida: $word")
-        }
-        if (expectedEnglishWord != null && !word.equals(expectedEnglishWord, ignoreCase = true)) {
-            return Result.Invalid(
-                "se esperaba <en>$expectedEnglishWord</en> y llegó <en>$word</en>",
-            )
+        if (transitionLine.isNotEmpty()) {
+            val parts = transitionLine.split(TRANSITION_ARROW, limit = 2)
+            if (parts.size == 2) {
+                origin = parts[0].trim().trimEnd('.').trim()
+                destination = parts[1].trim().trimEnd('.').trim()
+            }
         }
 
-        val match = forbidden.find(normalize(body + " " + summary))
+        val transitionLooksValid = origin.isNotEmpty() &&
+            destination.isNotEmpty() &&
+            !origin.equals(destination, ignoreCase = true)
+        if (!transitionLooksValid) {
+            if (
+                expectedOrigin == null ||
+                expectedDestination == null ||
+                expectedOrigin.equals(expectedDestination, ignoreCase = true)
+            ) {
+                return Result.Invalid(
+                    when {
+                        transitionLine.isEmpty() -> "falta $TRANSITION_MARKER"
+                        !transitionLine.contains(TRANSITION_ARROW) ->
+                            "la transición no usa $TRANSITION_ARROW"
+                        origin.isEmpty() || destination.isEmpty() -> "transición incompleta"
+                        else -> "la transición no cambia de lugar"
+                    },
+                )
+            }
+            origin = expectedOrigin
+            destination = expectedDestination
+            repairs += "transición reparada a «$origin -> $destination»"
+        }
+
+        var summary = if (summaryIndex >= 0) {
+            val summaryEnd = if (transitionIndex > summaryIndex) transitionIndex else text.length
+            text.substring(summaryIndex + SUMMARY_MARKER.length, summaryEnd)
+                .replace(whitespace, " ")
+                .trim()
+        } else {
+            ""
+        }
+        if (summary.isEmpty()) {
+            summary = fallbackSummary(paragraphs.first())
+            repairs += "resumen generado desde el primer párrafo"
+        }
+
+        val allParagraphs = paragraphs.joinToString("\n\n")
+        val tags = englishTag.findAll(allParagraphs).toList()
+        val openings = englishOpening.findAll(allParagraphs).count()
+        val closings = englishClosing.findAll(allParagraphs).count()
+        if (tags.isEmpty() || tags.size != openings || tags.size != closings) {
+            return Result.Invalid("la etiqueta <en> no está bien formada")
+        }
+
+        val words = tags.map { it.groupValues[1].trim() }
+        val badWord = words.firstOrNull { !isCleanEnglishWord(it) }
+        if (badWord != null) {
+            return Result.Invalid("palabra en inglés no válida: $badWord")
+        }
+
+        val target = expectedEnglishWord?.trim()?.takeIf { it.isNotEmpty() }
+        val targetTag = target?.let { expected ->
+            words.firstOrNull { it.equals(expected, ignoreCase = true) }
+        }
+        val wordMatchesTarget = target == null || targetTag != null
+        val englishWord = when {
+            target == null -> words.first()
+            targetTag != null -> target
+            else -> words.first()
+        }
+
+        val match = forbidden.find(normalize(text))
         if (match != null) return Result.Invalid("palabra prohibida: ${match.value}")
 
         return Result.Valid(
@@ -127,9 +202,36 @@ object StoryParserValidator {
                 summary = summary,
                 transitionOrigin = origin,
                 transitionDestination = destination,
-                englishWord = word,
+                englishWord = englishWord,
+                wordMatchesTarget = wordMatchesTarget,
+                repairs = repairs.toList(),
             ),
         )
+    }
+
+    private fun isCleanEnglishWord(value: String): Boolean {
+        if (value.length !in 1..MAX_ENGLISH_WORD_CHARS) return false
+        if (!englishWordShape.matches(value)) return false
+        return value.split(' ').all { token ->
+            token.isNotEmpty() && token.length <= MAX_ENGLISH_TOKEN_CHARS
+        }
+    }
+
+    /** First clean sentence of the opening paragraph, without `<en>` tags. */
+    private fun fallbackSummary(firstParagraph: String): String {
+        val cleaned = englishTag.replace(firstParagraph) { it.groupValues[1] }
+            .replace(whitespace, " ")
+            .trim()
+        if (cleaned.isEmpty()) return "Un cuento breve para disfrutar juntos."
+        val sentence = sentenceSplit.split(cleaned)
+            .map { it.trim() }
+            .firstOrNull { it.isNotEmpty() }
+            ?: cleaned
+        if (sentence.length <= FALLBACK_SUMMARY_MAX_LENGTH) return sentence
+        val slice = sentence.take(FALLBACK_SUMMARY_MAX_LENGTH - 1)
+        val lastSpace = slice.lastIndexOf(' ')
+        val cut = if (lastSpace > FALLBACK_SUMMARY_MAX_LENGTH / 2) slice.take(lastSpace) else slice
+        return cut.trimEnd(',', ';', ':', ' ') + "…"
     }
 
     private fun normalize(value: String): String =

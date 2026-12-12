@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     // Kotlin itself comes from the Android Gradle plugin's built-in Kotlin support.
@@ -5,6 +7,17 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
 }
+
+val localProps = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.isFile) {
+        file.inputStream().use { load(it) }
+    }
+}
+val colabApiUrl: String = localProps.getProperty("colab.api.url", "")
+    .trim()
+    .replace("\\", "\\\\")
+    .replace("\"", "\\\"")
 
 android {
     namespace = "continental.valdez.miss_lia_v0"
@@ -20,6 +33,22 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    flavorDimensions += "engine"
+    productFlavors {
+        create("offline") {
+            dimension = "engine"
+            buildConfigField("boolean", "IS_COLAB_FLAVOR", "false")
+            buildConfigField("String", "COLAB_DEFAULT_URL", "\"\"")
+        }
+        create("colab") {
+            dimension = "engine"
+            applicationIdSuffix = ".colab"
+            versionNameSuffix = "-colab"
+            buildConfigField("boolean", "IS_COLAB_FLAVOR", "true")
+            buildConfigField("String", "COLAB_DEFAULT_URL", "\"$colabApiUrl\"")
+        }
     }
 
     buildTypes {

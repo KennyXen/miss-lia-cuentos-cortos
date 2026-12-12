@@ -6,8 +6,8 @@ import continental.valdez.miss_lia_v0.data.canon.CanonRepository
 import continental.valdez.miss_lia_v0.data.local.DatabaseSeeder
 import continental.valdez.miss_lia_v0.data.local.StoryDatabase
 import continental.valdez.miss_lia_v0.data.settings.SettingsRepository
-import continental.valdez.miss_lia_v0.data.story.CuentoInferenceManager
 import continental.valdez.miss_lia_v0.data.story.StoryEngine
+import continental.valdez.miss_lia_v0.data.story.StoryGeneratorFactory
 import continental.valdez.miss_lia_v0.data.story.StoryRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -37,8 +37,9 @@ class MissLiaApplication : Application() {
     val storyRepository: StoryEngine by lazy {
         StoryRepository(
             database = storyDatabase,
-            generator = CuentoInferenceManager(this),
+            generator = StoryGeneratorFactory.create(this),
             canon = CanonRepository.load(this),
+            timeoutMillis = StoryGeneratorFactory.defaultTimeoutMillis,
         )
     }
 

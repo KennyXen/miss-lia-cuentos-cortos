@@ -16,7 +16,6 @@ class FakeStoryNarrator : StoryNarrator {
     data class Intro(
         val mainName: String,
         val companionName: String,
-        val sceneName: String,
     )
 
     private val _isSpeaking = MutableStateFlow(false)
@@ -44,10 +43,9 @@ class FakeStoryNarrator : StoryNarrator {
     override fun speakIntro(
         mainName: String,
         companionName: String,
-        sceneName: String,
         onFinished: () -> Unit,
     ) {
-        intros += Intro(mainName, companionName, sceneName)
+        intros += Intro(mainName, companionName)
         introFinished = onFinished
         _isSpeaking.value = true
     }

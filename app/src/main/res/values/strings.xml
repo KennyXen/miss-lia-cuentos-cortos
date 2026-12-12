@@ -86,6 +86,12 @@
     <string name="parental_reset_confirm">Sí, restablecer</string>
     <string name="parental_reset_cancel">Cancelar</string>
     <string name="parental_reset_done">Historial restablecido.</string>
+    <string name="parental_colab_title">Servidor Colab (Pruebas IA)</string>
+    <string name="parental_colab_placeholder">https://ejemplo.trycloudflare.com</string>
+    <string name="parental_colab_save">Guardar URL</string>
+    <string name="parental_colab_saved">URL actualizada.</string>
+    <string name="parental_colab_active_url">URL activa: %1$s</string>
+    <string name="parental_colab_active_empty">URL activa: sin configurar (usando respaldos locales)</string>
     <string name="parental_back_to_stories">Volver al mundo de cuentos</string>
 
     <!-- Descanso por límite diario (HU-12) -->

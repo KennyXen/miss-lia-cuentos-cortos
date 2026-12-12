@@ -36,7 +36,11 @@ data class CanonCharacter(
 data class CanonScene(
     val id: String,
     val name: String,
-)
+    val canonicalName: String = "",
+) {
+    val promptName: String
+        get() = canonicalName.ifBlank { name }
+}
 
 @Serializable
 data class CanonEnding(

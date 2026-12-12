@@ -3,6 +3,17 @@ package continental.valdez.miss_lia_v0.data.tts
 import kotlinx.coroutines.flow.StateFlow
 
 /**
+ * Greeting spoken before the story starts. It deliberately omits the scene:
+ * the narration introduces the characters and the adventure, nothing else.
+ */
+fun introGreeting(mainName: String, companionName: String): String =
+    if (companionName.isBlank()) {
+        "Y ahora vamos a acompañar a $mainName a una fascinante aventura."
+    } else {
+        "Y ahora vamos a acompañar a $mainName y $companionName a una fascinante aventura."
+    }
+
+/**
  * Speaks the story with the on-device speech engine.
  *
  * An interface so [continental.valdez.miss_lia_v0.ui.storyteller.StorytellerViewModel]
@@ -21,12 +32,11 @@ interface StoryNarrator {
 
     /**
      * Warm Spanish greeting played while the model writes the story, so the
-     * wait is covered by Miss's voice.
+     * wait is covered by Miss's voice. It names the characters only.
      */
     fun speakIntro(
         mainName: String,
         companionName: String,
-        sceneName: String,
         onFinished: () -> Unit = {},
     )
 

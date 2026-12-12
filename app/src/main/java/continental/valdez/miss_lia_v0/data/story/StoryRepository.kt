@@ -1,5 +1,6 @@
 package continental.valdez.miss_lia_v0.data.story
 
+import android.util.Log
 import continental.valdez.miss_lia_v0.data.canon.Canon
 import continental.valdez.miss_lia_v0.data.creator.StoryChoices
 import continental.valdez.miss_lia_v0.data.creator.StoryRandomizer
@@ -12,6 +13,8 @@ import continental.valdez.miss_lia_v0.data.local.entity.ToneEntity
 import continental.valdez.miss_lia_v0.data.local.entity.VocabularyEnEntity
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withTimeoutOrNull
+import java.text.Normalizer
+import java.util.Locale
 import kotlin.random.Random
 
 /** What the storyteller receives after generation, validation and storage. */
@@ -30,6 +33,8 @@ data class StoryResult(
     val spanishGloss: String? = null,
     /** `CUENTO.cuento_padre_id` when this story continues another one. */
     val parentStoryId: Int? = null,
+    /** Diagnostic reason when [status] is [StoryRepository.STATUS_FALLBACK]; null for GENERATED. */
+    val fallbackReason: String? = null,
 )
 
 /**
@@ -84,6 +89,8 @@ class StoryRepository(
         val seed = dao.seed(scene.id, tone.id, variant)
             ?: dao.seed(scene.id, tone.id, if (variant == 1) 2 else 1)
 
+        var fallbackReason = "sin semilla en INICIO_HISTORIA para ${scene.code}/${tone.code}"
+        var fallbackLogDetail = fallbackReason
         if (seed != null) {
             val prompt = PromptBuilder.build(
                 choices = complete,
@@ -93,23 +100,68 @@ class StoryRepository(
                 nextSceneCode = nextSceneCode,
                 continuation = continuation,
             )
-            val reply = generate(prompt.text)
-            val validation = StoryParserValidator.validate(reply, prompt.englishWord)
-            if (validation is StoryParserValidator.Result.Valid) {
-                return persistGenerated(
-                    prompt = prompt,
-                    parsed = validation.story,
-                    scene = scene,
-                    tone = tone,
-                    main = main,
-                    companion = companion,
-                    vocabulary = vocabulary,
-                    continuation = continuation,
-                    nextSceneCode = nextSceneCode,
-                )
+            val attempt = generate(prompt.text)
+            if (attempt.failureReason != null) {
+                fallbackReason = attempt.failureReason
+                fallbackLogDetail = fallbackReason
+            } else {
+                val expectedOrigin = canon.scenes
+                    .firstOrNull { it.id == sceneCode }
+                    ?.promptName
+                    ?: scene.officialName
+                val expectedDestination = canon.scenes
+                    .firstOrNull { it.id == prompt.nextSceneCode }
+                    ?.promptName
+                    ?: nextSceneCode
+                when (
+                    val validation = StoryParserValidator.validate(
+                        raw = attempt.reply,
+                        expectedEnglishWord = prompt.englishWord,
+                        expectedTransitionOrigin = expectedOrigin,
+                        expectedTransitionDestination = expectedDestination,
+                    )
+                ) {
+                    is StoryParserValidator.Result.Valid -> {
+                        if (!validation.story.wordMatchesTarget) {
+                            logWarn(
+                                "Validador aceptó una palabra distinta a la elegida: " +
+                                    "esperaba <en>${prompt.englishWord}</en> y usó " +
+                                    "<en>${validation.story.englishWord}</en>",
+                            )
+                        }
+                        validation.story.repairs.forEach { repair ->
+                            logWarn("Validador reparó metadatos (${scene.code}/${tone.code}): $repair")
+                        }
+                        return persistGenerated(
+                            prompt = prompt,
+                            parsed = validation.story,
+                            scene = scene,
+                            tone = tone,
+                            main = main,
+                            companion = companion,
+                            vocabulary = vocabulary,
+                            continuation = continuation,
+                            nextSceneCode = prompt.nextSceneCode,
+                        )
+                    }
+                    is StoryParserValidator.Result.Invalid -> {
+                        fallbackReason = "validador rechazó la respuesta: ${validation.reason}"
+                        val previewSuffix = if (attempt.reply.isNotBlank()) {
+                            val preview = attempt.reply
+                                .replace(WHITESPACE, " ")
+                                .trim()
+                                .take(REJECTED_PREVIEW_MAX_LENGTH)
+                            " | extracto=\"$preview\""
+                        } else {
+                            ""
+                        }
+                        fallbackLogDetail = "$fallbackReason$previewSuffix"
+                    }
+                }
             }
         }
 
+        logWarn("Cuento en FALLBACK (${scene.code}/${tone.code}, <en>${vocabulary.englishWord}</en>): $fallbackLogDetail")
         return persistFallback(
             seedId = seed?.id,
             scene = scene,
@@ -119,15 +171,26 @@ class StoryRepository(
             vocabulary = vocabulary,
             nextSceneCode = nextSceneCode,
             continuation = continuation,
+            fallbackReason = fallbackReason,
         )
     }
 
-    private suspend fun generate(prompt: String): String = try {
-        withTimeoutOrNull(timeoutMillis) { generator.generate(prompt) } ?: ""
+    private data class GenerationAttempt(
+        val reply: String,
+        val failureReason: String? = null,
+    )
+
+    private suspend fun generate(prompt: String): GenerationAttempt = try {
+        val reply = withTimeoutOrNull(timeoutMillis) { generator.generate(prompt) }
+        when {
+            reply == null -> GenerationAttempt("", "timeout del generador tras ${timeoutMillis}ms")
+            reply.isBlank() -> GenerationAttempt("", "el generador devolvió respuesta vacía")
+            else -> GenerationAttempt(reply)
+        }
     } catch (cancellation: CancellationException) {
         throw cancellation
-    } catch (_: Throwable) {
-        ""
+    } catch (t: Throwable) {
+        GenerationAttempt("", "excepción del generador: ${t.javaClass.simpleName}: ${t.message}")
     }
 
     private suspend fun persistGenerated(
@@ -141,10 +204,10 @@ class StoryRepository(
         continuation: StoryContinuation?,
         nextSceneCode: String,
     ): StoryResult {
-        // Store the destination as a canon code, not as the name the model wrote.
-        val targetCode = canon.scenes
-            .firstOrNull { it.name.equals(parsed.transitionDestination, ignoreCase = true) }
-            ?.id
+        // Store the destination as a canon code, matching canonicalName, name or id
+        // without case or accent sensitivity so continuations land on the model's destination.
+        val targetCode = resolveSceneCode(parsed.transitionDestination)
+            ?.takeIf { it != scene.code }
             ?: nextSceneCode
 
         val storyId = persist(
@@ -162,6 +225,9 @@ class StoryRepository(
             continuation = continuation,
         )
         dao.recordVocabularySeen(vocabulary.id, timestamp = timestamp())
+        logInfo(
+            "Cuento #$storyId guardado como GENERATED (${scene.code} -> $targetCode, <en>${parsed.englishWord}</en>)",
+        )
 
         return StoryResult(
             storyId = storyId,
@@ -179,6 +245,16 @@ class StoryRepository(
         )
     }
 
+    private fun resolveSceneCode(rawDestination: String): String? {
+        val normalizedTarget = normalizeLookup(rawDestination)
+        if (normalizedTarget.isEmpty()) return null
+        return canon.scenes.firstOrNull { candidate ->
+            normalizeLookup(candidate.canonicalName) == normalizedTarget ||
+                normalizeLookup(candidate.name) == normalizedTarget ||
+                normalizeLookup(candidate.id) == normalizedTarget
+        }?.id
+    }
+
     private suspend fun persistFallback(
         seedId: Int?,
         scene: SceneEntity,
@@ -188,6 +264,7 @@ class StoryRepository(
         vocabulary: VocabularyEnEntity,
         nextSceneCode: String,
         continuation: StoryContinuation?,
+        fallbackReason: String,
     ): StoryResult {
         val fallback = dao.fallbackStory(scene.id, tone.id)
             ?: error("CUENTO_RESPALDO sin sembrar para ${scene.code}/${tone.code}")
@@ -238,6 +315,7 @@ class StoryRepository(
             companionCharacterCode = companion.code,
             spanishGloss = vocabulary.spanishGloss,
             parentStoryId = continuation?.previousStoryId,
+            fallbackReason = fallbackReason,
         )
     }
 
@@ -273,8 +351,10 @@ class StoryRepository(
                 storyId = 0,
                 orderIndex = index + 1,
                 content = content,
-                // Only the paragraph that really carries the tag records it.
-                englishWord = englishWord?.takeIf { content.contains("<en>$it</en>") },
+                // Only paragraphs that really carry the tag record it.
+                englishWord = englishWord?.takeIf { word ->
+                    EN_TAG.findAll(content).any { it.groupValues[1].trim().equals(word, ignoreCase = true) }
+                },
             )
         },
     )
@@ -288,18 +368,35 @@ class StoryRepository(
         return (if (lastSpace > 0) cut.take(lastSpace) else cut).trimEnd() + "…"
     }
 
+    private fun normalizeLookup(value: String): String =
+        Normalizer.normalize(value.trim().trimEnd('.').trim().lowercase(Locale.ROOT), Normalizer.Form.NFD)
+            .replace(ACCENTS, "")
+
+    private fun logInfo(message: String) {
+        runCatching { Log.i(TAG, message) }
+    }
+
+    private fun logWarn(message: String) {
+        runCatching { Log.w(TAG, message) }
+    }
+
     companion object {
+        private const val TAG = "StoryRepository"
+
         const val STATUS_GENERATED = "GENERATED"
         const val STATUS_FALLBACK = "FALLBACK"
 
         const val PROFILE_ID = 1
         const val DEFAULT_TIMEOUT_MILLIS = 60_000L
         const val SUMMARY_MAX_LENGTH = 200
+        private const val REJECTED_PREVIEW_MAX_LENGTH = 200
 
         /** Placeholder of `CUENTO_RESPALDO` replaced by the chosen English word. */
         const val EN_PLACEHOLDER = "{EN}"
 
         private val PARAGRAPH_BREAK = Regex("\\n\\s*\\n")
         private val EN_TAG = Regex("<en>(.*?)</en>", RegexOption.IGNORE_CASE)
+        private val ACCENTS = Regex("\\p{Mn}+")
+        private val WHITESPACE = Regex("\\s+")
     }
 }

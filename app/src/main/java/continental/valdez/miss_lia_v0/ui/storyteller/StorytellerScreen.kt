@@ -1078,9 +1078,18 @@ private fun ParagraphInspectionDialog(
                         color = SelectionBlue,
                     )
                 }
+                Text(
+                    text = "Estado: ${if (state.isFallback) "FALLBACK" else "GENERATED"}",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = InkBrown.copy(alpha = 0.75f),
+                )
                 if (state.isFallback) {
+                    val reasonLabel = state.fallbackReason
+                        ?.takeIf { it.isNotBlank() }
+                        ?.let { "Motivo: $it" }
+                        ?: stringResource(R.string.storyteller_inspect_fallback)
                     Text(
-                        text = stringResource(R.string.storyteller_inspect_fallback),
+                        text = reasonLabel,
                         style = MaterialTheme.typography.bodyMedium,
                         color = InkBrown.copy(alpha = 0.7f),
                     )

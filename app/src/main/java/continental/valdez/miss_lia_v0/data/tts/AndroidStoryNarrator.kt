@@ -89,18 +89,9 @@ class AndroidStoryNarrator(context: Context) : StoryNarrator {
     override fun speakIntro(
         mainName: String,
         companionName: String,
-        sceneName: String,
         onFinished: () -> Unit,
     ) {
-        val sentence = buildString {
-            append("¡Muy bien! Hoy acompañaremos a ")
-            append(mainName)
-            append(" y a ")
-            append(companionName)
-            append(" en ")
-            append(sceneName)
-            append(". Escuchemos qué aventura les espera.")
-        }
+        val sentence = introGreeting(mainName, companionName)
         speak(
             steps = ArrayDeque<Step>().apply {
                 addLast(Step.Speech(TtsSegment(text = sentence, isEnglish = false), charStart = 0))

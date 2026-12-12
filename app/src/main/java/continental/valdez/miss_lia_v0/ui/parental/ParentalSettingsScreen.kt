@@ -29,6 +29,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
@@ -52,9 +53,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import continental.valdez.miss_lia_v0.BuildConfig
 import continental.valdez.miss_lia_v0.MissLiaApplication
 import continental.valdez.miss_lia_v0.R
 import continental.valdez.miss_lia_v0.data.settings.ParentalSettings
+import continental.valdez.miss_lia_v0.data.story.ColabEndpointConfig
 import continental.valdez.miss_lia_v0.data.tts.NarrationSpeed
 import continental.valdez.miss_lia_v0.ui.components.BadgeIcon
 import continental.valdez.miss_lia_v0.ui.components.RoundIconButton
@@ -151,6 +154,11 @@ fun ParentalSettingsScreen(
             historyCleared = historyCleared,
             onReset = { showResetConfirmation = true },
         )
+
+        if (BuildConfig.IS_COLAB_FLAVOR) {
+            Spacer(Modifier.height(14.dp))
+            ColabEndpointCard()
+        }
 
         Spacer(Modifier.height(20.dp))
         Button(
@@ -519,6 +527,81 @@ private fun DataCard(
             Spacer(Modifier.height(8.dp))
             Text(
                 text = stringResource(R.string.parental_reset_done),
+                style = MaterialTheme.typography.labelLarge,
+                color = ParentalAccentInk,
+                fontWeight = FontWeight.SemiBold,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ColabEndpointCard(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    var activeUrl by remember(context) {
+        mutableStateOf(ColabEndpointConfig.currentUrl(context))
+    }
+    var draftUrl by remember(activeUrl) {
+        mutableStateOf(activeUrl)
+    }
+    var savedFeedback by remember { mutableStateOf(false) }
+
+    SettingsCard(
+        title = stringResource(R.string.parental_colab_title),
+        modifier = modifier,
+        icon = R.drawable.ic_storage_rounded,
+    ) {
+        Text(
+            text = if (activeUrl.isBlank()) {
+                stringResource(R.string.parental_colab_active_empty)
+            } else {
+                stringResource(R.string.parental_colab_active_url, activeUrl)
+            },
+            style = MaterialTheme.typography.bodySmall,
+            color = if (activeUrl.isBlank()) ParentalInkSoft else ParentalAccentInk,
+            fontWeight = FontWeight.Medium,
+        )
+        Spacer(Modifier.height(10.dp))
+        OutlinedTextField(
+            value = draftUrl,
+            onValueChange = {
+                draftUrl = it
+                savedFeedback = false
+            },
+            placeholder = {
+                Text(text = stringResource(R.string.parental_colab_placeholder))
+            },
+            singleLine = true,
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Spacer(Modifier.height(10.dp))
+        Button(
+            onClick = {
+                val clean = ColabEndpointConfig.saveUrl(context, draftUrl)
+                activeUrl = clean
+                draftUrl = clean
+                savedFeedback = true
+            },
+            shape = RoundedCornerShape(20.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = SelectionBlue,
+                contentColor = CardWhite,
+            ),
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 52.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.parental_colab_save),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+            )
+        }
+        if (savedFeedback) {
+            Spacer(Modifier.height(6.dp))
+            Text(
+                text = stringResource(R.string.parental_colab_saved),
                 style = MaterialTheme.typography.labelLarge,
                 color = ParentalAccentInk,
                 fontWeight = FontWeight.SemiBold,

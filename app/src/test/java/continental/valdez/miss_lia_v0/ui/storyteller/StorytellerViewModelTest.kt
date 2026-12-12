@@ -47,7 +47,11 @@ class StorytellerViewModelTest {
             CanonCharacter(id = "buho", displayName = "Lúa", species = "búho"),
         ),
         scenes = listOf(
-            CanonScene(id = "bosque", name = "Bosque"),
+            CanonScene(
+                id = "bosque",
+                name = "Bosque",
+                canonicalName = "el bosque de los árboles altos",
+            ),
             CanonScene(id = "playa", name = "Playa"),
             CanonScene(id = "cueva", name = "Cueva"),
         ),
@@ -111,22 +115,45 @@ class StorytellerViewModelTest {
     }
 
     @Test
-    fun `marks a fallback story`() = runTest {
+    fun `marks a fallback story and exposes fallbackReason until a generated story arrives`() = runTest {
         val engine = RecordingEngine(
             generated(
+                storyId = 1,
                 paragraphs = fourParagraphs,
                 status = StoryRepository.STATUS_FALLBACK,
                 englishWord = null,
                 spanishGloss = null,
+                fallbackReason = "validador rechazó la respuesta: la transición no usa ->",
+            ),
+            generated(
+                storyId = 2,
+                paragraphs = fourParagraphs,
+                status = StoryRepository.STATUS_GENERATED,
+                sceneCode = "playa",
+                fallbackReason = "residual",
             ),
         )
-        val vm = viewModel(engine)
+        val narrator = FakeStoryNarrator()
+        val vm = viewModel(engine, narrator)
 
         advanceUntilIdle()
 
         assertTrue(vm.uiState.value.isFallback)
+        assertEquals(
+            "validador rechazó la respuesta: la transición no usa ->",
+            vm.uiState.value.fallbackReason,
+        )
         assertEquals("", vm.uiState.value.targetEnglishWord)
         assertEquals("", vm.uiState.value.spanishGloss)
+
+        repeat(3) { vm.nextParagraph() }
+        narrator.finishParagraph()
+        advanceUntilIdle()
+        vm.continueAdventure()
+        advanceUntilIdle()
+
+        assertFalse(vm.uiState.value.isFallback)
+        assertNull(vm.uiState.value.fallbackReason)
     }
 
     @Test
@@ -181,8 +208,15 @@ class StorytellerViewModelTest {
 
     @Test
     fun `continuing chains the parent and moves to the transition scene`() = runTest {
+        val multiSentenceLastParagraph =
+            "Primero guardaron las hojas bajo el <en>sun</en> tibio. Luego se despidieron y caminaron contentos hacia la playa."
         val engine = RecordingEngine(
-            generated(storyId = 7, paragraphs = fourParagraphs, transitionTarget = "playa"),
+            generated(
+                storyId = 7,
+                paragraphs = fourParagraphs.take(3) + multiSentenceLastParagraph,
+                transitionTarget = "playa",
+                summary = "resumen del cuento con <en>sun</en>",
+            ),
             generated(
                 storyId = 8,
                 paragraphs = listOf("Uno.", "Dos.", "Tres.", "Cuatro."),
@@ -208,8 +242,12 @@ class StorytellerViewModelTest {
         assertEquals("feliz", continuationCall.choices.endingId)
         val continuation = continuationCall.continuation
         assertEquals(7, continuation?.previousStoryId)
-        assertEquals("resumen del cuento", continuation?.summary)
+        assertEquals("resumen del cuento con sun", continuation?.summary)
         assertEquals("Bosque", continuation?.transitionOrigin)
+        assertEquals(
+            "Luego se despidieron y caminaron contentos hacia la playa.",
+            continuation?.previousHook,
+        )
 
         val state = vm.uiState.value
         assertEquals(8, state.storyId)
@@ -282,7 +320,10 @@ class StorytellerViewModelTest {
 
         assertEquals(1, narrator.intros.size)
         assertEquals(
-            FakeStoryNarrator.Intro(mainName = "Nico", companionName = "Lúa", sceneName = "Bosque"),
+            FakeStoryNarrator.Intro(
+                mainName = "Nico",
+                companionName = "Lúa",
+            ),
             narrator.lastIntro,
         )
         assertTrue(narrator.spokenParagraphs.isEmpty())
@@ -511,12 +552,14 @@ class StorytellerViewModelTest {
         spanishGloss: String? = "sol",
         sceneCode: String = "bosque",
         transitionTarget: String = "playa",
+        summary: String = "resumen del cuento",
+        fallbackReason: String? = null,
     ): StoryResult = StoryResult(
         storyId = storyId,
         status = status,
         paragraphs = paragraphs,
         englishWord = englishWord,
-        summary = "resumen del cuento",
+        summary = summary,
         transitionTargetSceneCode = transitionTarget,
         sceneCode = sceneCode,
         toneCode = "feliz",
@@ -524,6 +567,7 @@ class StorytellerViewModelTest {
         companionCharacterCode = "buho",
         spanishGloss = spanishGloss,
         parentStoryId = null,
+        fallbackReason = fallbackReason,
     )
 
     /** Answers the queued results and records what the ViewModel asked. */

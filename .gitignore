@@ -73,6 +73,11 @@ venv/
 .mypy_cache/
 
 # ---------------------------------------------------------------------------
+# Documentos académicos y entregables pesados (PDF/DOCX/XLSX)
+# ---------------------------------------------------------------------------
+documentos/
+
+# ---------------------------------------------------------------------------
 # Evidencia ligera y herramientas que sí se versionan
 # ---------------------------------------------------------------------------
 # demo/*.png (< 5 MB cada una), demo/*.mp4 y herramientas/*.ps1/*.py

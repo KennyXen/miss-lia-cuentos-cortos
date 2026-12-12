@@ -133,6 +133,59 @@ class StoryRepositoryTest {
     }
 
     @Test
+    fun brokenTransitionIsRepairedAndPersistedAsGenerated() = runBlocking {
+        var capturedPrompt = ""
+        val repository = newRepository(
+            StoryGenerator { prompt ->
+                capturedPrompt = prompt
+                replyFor(prompt).replace("->", "hacia")
+            },
+        )
+
+        val result = repository.generateStory(choices)
+
+        assertEquals(StoryRepository.STATUS_GENERATED, result.status)
+        assertEquals(4, result.paragraphs.size)
+        assertNull(result.fallbackReason)
+
+        val nextName = requireNotNull(TRANSITION.find(capturedPrompt))
+            .groupValues[2]
+            .trim()
+        val expectedCode = requireNotNull(canon.scenes.firstOrNull { it.promptName == nextName }).id
+        assertEquals(expectedCode, result.transitionTargetSceneCode)
+    }
+
+    @Test
+    fun missingSummaryIsRebuiltAndPersistedAsGenerated() = runBlocking {
+        val repository = newRepository(
+            StoryGenerator { prompt ->
+                val word = requireNotNull(WORD.find(prompt)).groupValues[1]
+                val match = TRANSITION.find(prompt)
+                val currentScene = match?.groupValues?.get(1)?.trim() ?: "la casita amarilla en la pradera"
+                val nextScene = match?.groupValues?.get(2)?.trim() ?: "el bosque de los árboles altos"
+
+                """
+                    Nico el Zorrito y Luna la Ovejita caminan juntos por el lugar.
+
+                    Encuentran una piedra brillante y la miran con atención.
+
+                    Nico dice «<en>$word</en>» y Luna repite la palabra <en>$word</en> en voz baja.
+
+                    Los dos sonríen y deciden seguir su camino hacia $nextScene.
+                    ${StoryParserValidator.TRANSITION_MARKER} $currentScene -> $nextScene
+                """.trimIndent()
+            },
+        )
+
+        val result = repository.generateStory(choices)
+
+        assertEquals(StoryRepository.STATUS_GENERATED, result.status)
+        assertTrue(result.summary.isNotBlank())
+        assertTrue(!result.summary.contains("<en>"))
+        assertNull(result.fallbackReason)
+    }
+
+    @Test
     fun leastSeenVocabularyRotatesToAnUnseenWord() = runBlocking {
         val dao = database.storyDao()
 
@@ -180,24 +233,28 @@ class StoryRepositoryTest {
      */
     private fun replyFor(prompt: String): String {
         val word = requireNotNull(WORD.find(prompt)).groupValues[1]
-        val transition = requireNotNull(TRANSITION.find(prompt)).groupValues[1].trim()
+        val match = TRANSITION.find(prompt)
+        val currentScene = match?.groupValues?.get(1)?.trim()
+            ?: "la casita amarilla en la pradera"
+        val nextScene = match?.groupValues?.get(2)?.trim()
+            ?: "el bosque de los árboles altos"
 
         return """
             Nico el Zorrito y Luna la Ovejita caminan juntos por el lugar.
 
             Encuentran una piedra brillante y la miran con atención.
 
-            Nico dice «<en>$word</en>» y Luna repite la palabra en voz baja.
+            Nico dice «<en>$word</en>» y Luna repite la palabra <en>$word</en> en voz baja.
 
-            Los dos sonríen y siguen su camino muy contentos.
+            Los dos sonríen y deciden seguir su camino hacia $nextScene.
             ${StoryParserValidator.SUMMARY_MARKER}
-            Nico y Luna encuentran una piedra brillante y aprenden una palabra.
-            ${StoryParserValidator.TRANSITION_MARKER} $transition
+            Nico y Luna encuentran una piedra brillante y aprenden <en>$word</en>.
+            ${StoryParserValidator.TRANSITION_MARKER} $currentScene -> $nextScene
         """.trimIndent()
     }
 
     private companion object {
-        val WORD = Regex("<en>([^<]+)</en>")
-        val TRANSITION = Regex("#TRANSICION#\\s+([^\\n]+?)\\s*\\.")
+        val WORD = Regex("Inglés:\\s*<en>([^<]+)</en>")
+        val TRANSITION = Regex("Transición:\\s*([^|>\\n]+?)\\s*->\\s*([^|\\n]+)")
     }
 }

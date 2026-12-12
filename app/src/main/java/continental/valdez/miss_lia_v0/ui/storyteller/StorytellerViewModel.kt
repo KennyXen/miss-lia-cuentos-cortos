@@ -10,6 +10,7 @@ import continental.valdez.miss_lia_v0.data.creator.StoryRandomizer
 import continental.valdez.miss_lia_v0.data.library.LibraryImageSource
 import continental.valdez.miss_lia_v0.data.library.LibrarySlot
 import continental.valdez.miss_lia_v0.data.library.SlotKind
+import continental.valdez.miss_lia_v0.data.story.PromptBuilder
 import continental.valdez.miss_lia_v0.data.story.StoryContinuation
 import continental.valdez.miss_lia_v0.data.story.StoryEngine
 import continental.valdez.miss_lia_v0.data.story.StoryRepository
@@ -67,6 +68,8 @@ data class StorytellerUiState(
     val nextSceneCode: String? = null,
     /** True when the story came from `CUENTO_RESPALDO`. */
     val isFallback: Boolean = false,
+    /** Exact diagnostic reason when [isFallback] is true; cleared when GENERATED. */
+    val fallbackReason: String? = null,
     /** True while Miss speaks the intro or a paragraph. */
     val isSpeaking: Boolean = false,
     /** True when the child paused the narration of the current paragraph. */
@@ -392,9 +395,9 @@ class StorytellerViewModel(
         )
         val continuation = StoryContinuation(
             previousStoryId = previousStoryId,
-            summary = state.summary,
+            summary = EnglishTags.strip(state.summary),
             transitionOrigin = state.scene?.name.orEmpty(),
-            previousHook = EnglishTags.strip(state.paragraphs.lastOrNull().orEmpty()),
+            previousHook = PromptBuilder.compactHook(state.paragraphs.lastOrNull().orEmpty()),
         )
 
         generate(choices, continuation)
@@ -483,7 +486,6 @@ class StorytellerViewModel(
     private fun speakIntro(choices: StoryChoices) {
         val main = characterOf(choices.characterIds.getOrNull(0))
         val companion = characterOf(choices.characterIds.getOrNull(1))
-        val scene = canon?.scenes?.firstOrNull { it.id == choices.sceneId }
 
         val mainName = main?.character?.let { it.fullName.ifBlank { it.displayName } }.orEmpty()
         val companionName =
@@ -492,7 +494,6 @@ class StorytellerViewModel(
         storyNarrator.speakIntro(
             mainName = mainName,
             companionName = companionName,
-            sceneName = scene?.name.orEmpty(),
         ) {
             introFinished = true
             maybeNarrate()
@@ -690,6 +691,7 @@ class StorytellerViewModel(
         val scene = loadedCanon.scenes.firstOrNull { it.id == result.sceneCode }
         currentSceneId = scene?.id ?: currentSceneId
 
+        val isFallback = result.status == StoryRepository.STATUS_FALLBACK
         resetNarrationPosition()
         _uiState.value = _uiState.value.copy(
             loading = false,
@@ -709,7 +711,8 @@ class StorytellerViewModel(
             spanishGloss = result.spanishGloss.orEmpty(),
             summary = result.summary,
             nextSceneCode = result.transitionTargetSceneCode,
-            isFallback = result.status == StoryRepository.STATUS_FALLBACK,
+            isFallback = isFallback,
+            fallbackReason = if (isFallback) result.fallbackReason else null,
             isPaused = false,
             isEnglishSegmentActive = false,
         )

@@ -1,10 +1,10 @@
 package continental.valdez.miss_lia_v0.data.story
 
 import android.content.Context
+import android.os.Build
 import android.util.Log
 import com.google.ai.edge.litertlm.Backend
 import com.google.ai.edge.litertlm.Content
-import com.google.ai.edge.litertlm.Contents
 import com.google.ai.edge.litertlm.Conversation
 import com.google.ai.edge.litertlm.ConversationConfig
 import com.google.ai.edge.litertlm.Engine
@@ -47,8 +47,9 @@ class CuentoInferenceManager(
 
     /**
      * Loads the model. Safe to call more than once; only the first successful
-     * call does the heavy work. Returns `false` when the model file is missing
-     * or the native engine cannot start.
+     * call does the heavy work. On ARM64 devices it attempts [Backend.GPU]
+     * first and falls back automatically to [Backend.CPU]. Returns `false` when
+     * the model file is missing or no backend can start.
      */
     suspend fun initialize(): Boolean = withContext(Dispatchers.IO) {
         initLock.withLock {
@@ -65,37 +66,76 @@ class CuentoInferenceManager(
                 return@withLock false
             }
 
-            val config = EngineConfig(
-                modelPath = file.absolutePath,
-                backend = Backend.CPU(),
-                cacheDir = File(appContext.cacheDir, "litertlm").apply { mkdirs() }.absolutePath,
-            )
-
-            val newEngine = Engine(config)
-            try {
-                newEngine.initialize()
-            } catch (t: Throwable) {
-                // The engine must not be closed when initialize() throws.
-                Log.e(TAG, "Error al inicializar el modelo LiteRT-LM: ${t.message}", t)
-                return@withLock false
+            val cacheDir = File(appContext.cacheDir, "litertlm").apply { mkdirs() }.absolutePath
+            val isArm64 = Build.SUPPORTED_ABIS.any { it.startsWith("arm64") }
+            val candidateBackends: List<Backend> = if (isArm64) {
+                listOf(Backend.GPU(), Backend.CPU())
+            } else {
+                listOf(Backend.CPU())
             }
 
-            engine = newEngine
-            Log.d(TAG, "Modelo LiteRT-LM inicializado (${file.name}, ${file.length() / 1_000_000} MB)")
-            true
+            for ((index, candidateBackend) in candidateBackends.withIndex()) {
+                val config = EngineConfig(
+                    modelPath = file.absolutePath,
+                    backend = candidateBackend,
+                    maxNumTokens = DEFAULT_MAX_NUM_TOKENS,
+                    cacheDir = cacheDir,
+                )
+                val newEngine = Engine(config)
+                try {
+                    newEngine.initialize()
+                    engine = newEngine
+                    Log.i(
+                        TAG,
+                        "Modelo LiteRT-LM inicializado con backend ${candidateBackend.name} " +
+                            "(${file.name}, ${file.length() / 1_000_000} MB, maxNumTokens=$DEFAULT_MAX_NUM_TOKENS)",
+                    )
+                    return@withLock true
+                } catch (t: Throwable) {
+                    // The engine must not be closed when initialize() throws.
+                    val hasNext = index < candidateBackends.lastIndex
+                    if (hasNext) {
+                        Log.w(
+                            TAG,
+                            "Backend ${candidateBackend.name} falló al inicializar LiteRT-LM (${t.message}); " +
+                                "probando fallback a ${candidateBackends[index + 1].name}...",
+                            t,
+                        )
+                    } else {
+                        Log.e(
+                            TAG,
+                            "Error al inicializar el modelo LiteRT-LM con backend ${candidateBackend.name}: ${t.message}",
+                            t,
+                        )
+                    }
+                }
+            }
+
+            false
         }
     }
 
     /**
-     * Generates the reply for [prompt]. Each call starts a fresh conversation,
-     * so previous prompts do not leak into the next story.
+     * Generates the reply for [prompt]. Each call starts a fresh conversation
+     * without a separate `systemInstruction` role (the fine-tuned Gemma 4 model
+     * expects the instructions embedded at the top of the user message).
      *
      * Returns an empty string when the model is not ready or generation fails.
      */
     override suspend fun generate(prompt: String): String = withContext(Dispatchers.IO) {
-        val activeEngine = engine
+        var activeEngine = engine
         if (activeEngine == null || !activeEngine.isInitialized()) {
-            Log.e(TAG, "generate() llamado antes de initialize()")
+            val candidate = modelFile ?: findModelFile()
+            if (candidate == null || !candidate.isFile) {
+                return@withContext ""
+            }
+            if (!initialize()) {
+                return@withContext ""
+            }
+            activeEngine = engine
+        }
+        if (activeEngine == null || !activeEngine.isInitialized()) {
+            Log.e(TAG, "El motor LiteRT-LM no está disponible tras initialize()")
             return@withContext ""
         }
 
@@ -103,7 +143,6 @@ class CuentoInferenceManager(
         try {
             conversation = activeEngine.createConversation(
                 ConversationConfig(
-                    systemInstruction = Contents.of(SYSTEM_INSTRUCTION),
                     samplerConfig = SamplerConfig(
                         topK = TOP_K,
                         topP = TOP_P,
@@ -168,27 +207,26 @@ class CuentoInferenceManager(
 
         const val MODEL_FILE_NAME = "model.litertlm"
 
-        /** Low temperature and a narrow nucleus keep the story close to canon. */
-        const val TEMPERATURE = 0.3
-        const val TOP_P = 0.85
+        /** Tuned sampling parameters matching Gemma 4 E4B LoRA v2 evaluation. */
+        const val TEMPERATURE = 0.25
+        const val TOP_P = 0.80
         const val TOP_K = 40
 
-        /** Enough for a short children's story, short enough to stay responsive. */
-        const val DEFAULT_MAX_OUTPUT_TOKENS = 256
+        /** Matches the 2048 context window exported in the LiteRT-LM FlatBuffer. */
+        const val DEFAULT_MAX_NUM_TOKENS = 2048
+
+        /** Enough for a 4-paragraph fine-tuned story plus #RESUMEN# and #TRANSICION#. */
+        const val DEFAULT_MAX_OUTPUT_TOKENS = 1100
 
         /** The emulator is far slower than a phone; keep the smoke test short. */
         const val SELF_TEST_MAX_OUTPUT_TOKENS = 48
 
-        private const val SYSTEM_INSTRUCTION =
-            "Eres un cuentacuentos infantil. Escribes cuentos cortos en español, " +
-                "con frases sencillas, para niños de 3 a 6 años. Nunca das instrucciones " +
-                "ni hablas de temas violentos o inapropiados."
-
-        const val SELF_TEST_PROMPT =
-            "Nivel: 1 (Palabra) | Personajes: Nico el Zorrito, Luna la Ovejita | " +
+        val SELF_TEST_PROMPT =
+            PromptBuilder.SYSTEM_INSTRUCTION + "\n\n" +
+                "Nivel: 1 (Palabra) | Personajes: Nico el Zorrito, Luna la Ovejita | " +
                 "Transición: la panadería de la aldea -> el invernadero de cristal | " +
                 "Tono: Sorpresa | Inglés: <en>mirror</en> (espejo) | " +
-                "Contexto previo: Nico y Luna ayudaron a doña Peta. | " +
-                "Gancho previo: Encontraron un objeto brillante."
+                "Contexto previo: Nico y Luna ayudaron a Doña Peta en la panadería. | " +
+                "Gancho previo: Encontraron un objeto brillante y caminaron hacia el invernadero de cristal."
     }
 }
