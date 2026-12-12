@@ -1,12 +1,17 @@
 <#
 .SYNOPSIS
-    Instala la app de depuración y copia model.litertlm al almacenamiento privado
-    externo de la app, que es de donde CuentoInferenceManager lo lee.
+    Instala la variante offline de depuración y copia model.litertlm al
+    almacenamiento privado externo de la app, que es de donde
+    CuentoInferenceManager lo lee.
 
 .DESCRIPTION
-    El modelo pesa ~2.5 GB, así que no viaja dentro del APK. Este script lo
+    El modelo pesa ~3.6 GB, así que no viaja dentro del APK. Este script lo
     empuja con adb al directorio de archivos externos de la app. Al desinstalar
     la app ese directorio se borra, así que hay que volver a ejecutar el script.
+
+    El APK se toma del flavor `offline`, que es el único que ejecuta el motor
+    LiteRT-LM en el dispositivo. El flavor `colab` usa un túnel HTTPS y no
+    necesita el modelo local.
 
 .EXAMPLE
     .\herramientas\instalar_modelo.ps1
@@ -22,8 +27,9 @@ param(
 $ErrorActionPreference = "Stop"
 
 $raiz = Split-Path -Parent $PSScriptRoot
+# El flavor offline conserva el applicationId base, sin sufijo `.colab`.
 $paquete = "continental.valdez.miss_lia_v0"
-$apk = Join-Path $raiz "app\build\outputs\apk\debug\app-debug.apk"
+$apk = Join-Path $raiz "app\build\outputs\apk\offline\debug\app-offline-debug.apk"
 $modeloPath = Join-Path $raiz $Modelo
 
 # Localiza adb con local.properties (sdk.dir) y, si no, confía en el PATH.
@@ -45,18 +51,18 @@ if (-not (Test-Path $modeloPath)) {
     throw "No se encontró $Modelo en $raiz."
 }
 if (-not (Test-Path $apk)) {
-    throw "No se encontró $apk. Ejecuta .\gradlew.bat :app:assembleDebug primero."
+    throw "No se encontró $apk. Ejecuta .\gradlew.bat :app:assembleOfflineDebug primero."
 }
 
 $adbArgs = @()
 if ($Serial) { $adbArgs += @("-s", $Serial) }
 
-Write-Host "Instalando la app de depuración..."
+Write-Host "Instalando la variante offline de depuración..."
 & $adb @adbArgs install -r $apk
 if ($LASTEXITCODE -ne 0) { throw "Falló la instalación del APK." }
 
 $destino = "/sdcard/Android/data/$paquete/files"
-Write-Host "Copiando $Modelo (2.5 GB, puede tardar varios minutos)..."
+Write-Host "Copiando $Modelo (~3.6 GB, puede tardar varios minutos)..."
 & $adb @adbArgs shell mkdir -p $destino
 & $adb @adbArgs push $modeloPath "$destino/model.litertlm"
 if ($LASTEXITCODE -ne 0) { throw "Falló la copia del modelo." }
