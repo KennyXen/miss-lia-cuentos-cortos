@@ -1,19 +1,38 @@
 # Miss Lia: Cuentos Cortos
 
-Aplicación Android infantil, **100 % offline**, para niños y niñas de 3 a 6 años que todavía no leen. Miss Lia acompaña al niño o niña a elegir personajes, un escenario y un final, y después narra un cuento corto de cuatro párrafos con voz bilingüe español/inglés.
+Aplicación Android infantil para niños y niñas de 3 a 6 años que todavía no leen. Miss Lia acompaña al niño o niña a elegir personajes, un escenario y un final, y después narra un cuento corto de cuatro párrafos con voz bilingüe español/inglés.
 
-La app no solicita el permiso `INTERNET`, no usa analítica, anuncios ni servicios en la nube. Todo el contenido, la base de datos, la síntesis de voz y el modelo local de lenguaje viven en el dispositivo.
+El repositorio ofrece **dos variantes de compilación (`flavors`)**:
 
-## Estado de la versión 1.0
+- **`offline`**: entrega principal. Funciona **100 % en el dispositivo**, no solicita el permiso `INTERNET` y está preparada para ejecutar LiteRT-LM cuando el modelo local está instalado. Sin modelo, queda operativa de inmediato con los cuentos de respaldo.
+- **`colab`**: variante exclusiva de **evaluación funcional**. Añade el permiso `INTERNET` para enviar el prompt a un servidor temporal de Google Colab a través de un túnel HTTPS configurable desde el Área de Padres. No es la variante de distribución infantil.
+
+En ambas variantes la app es local en todo lo demás: sin analítica, sin anuncios, sin cuentas y sin telemetría. La base de datos, las imágenes y la síntesis de voz viven en el dispositivo.
+
+## Variantes de compilación
+
+| Flavor | Motor de cuentos | Permiso `INTERNET` | Uso previsto |
+| --- | --- | --- | --- |
+| `offline` | LiteRT-LM en el dispositivo; respaldos JSON si no hay modelo | No | Entrega principal y uso infantil sin red |
+| `colab` | `POST` HTTPS a un servidor temporal en Google Colab | Sí, solo en este flavor | Evaluación funcional del modelo LoRA |
+
+- La variante `colab` usa el `applicationId` `continental.valdez.miss_lia_v0.colab`, por lo que puede convivir instalada con la variante `offline`.
+- La URL del túnel se configura en **Área de Padres → Servidor Colab (Pruebas IA)**. También puede fijarse como valor por defecto en `local.properties` mediante `colab.api.url`; ese archivo está ignorado por Git.
+- Si la URL está vacía, el servidor no responde o la respuesta no es válida, la variante `colab` cae de inmediato a los cuentos de respaldo.
+
+## Estado de la versión 1.0 (MVP)
 
 Este repositorio contiene el **PMV funcional v1.0**:
 
+- Arquitectura dual `offline` / `colab` con el mismo flujo de creación, generación, validación, almacenamiento y narración.
 - Creador con carruseles circulares de personajes, escenarios y finales.
 - Cuentacuentos con narración TTS bilingüe, pausa/reanudación inteligente y transición de carga sin parpadeo.
 - Tipografía **Nunito** global, con cuatro pesos reales empaquetados en la app.
 - Control Parental con puerta de pulsación sostenida y ajustes accesibles con contraste WCAG AA.
 - Base de datos local SQLite con **Jetpack Room en 3FN** (12 tablas).
 - Generación local con **LiteRT-LM** cuando el modelo está instalado; si no, la app funciona de inmediato con los cuentos de respaldo.
+- **Validador determinista** entre el modelo y el niño: exige cuatro párrafos narrativos, etiquetas `<en>...</en>` bien formadas, contenido limpio dentro de las etiquetas y ausencia de palabras prohibidas. Repara metadatos ausentes (`#RESUMEN#`, `#TRANSICION#`) y flexibiliza la palabra inglesa solo cuando el resto del cuento es seguro.
+- Respaldo de pruebas unitarias: **119 pruebas en `offlineDebug`** y **124 en `colabDebug`**, todas en verde.
 
 ## Características principales
 
@@ -53,7 +72,8 @@ Este repositorio contiene el **PMV funcional v1.0**:
 - **Navigation Compose**, **ViewModel** y **StateFlow**.
 - **Room** con KSP y esquemas exportados en `app/schemas/`.
 - **TextToSpeech** de Android para la narración bilingüe.
-- **LiteRT-LM** para inferencia local opcional.
+- **LiteRT-LM** para inferencia local en el flavor `offline`.
+- **`HttpURLConnection`** + **kotlinx.serialization** para el cliente HTTP del flavor `colab`, sin dependencias de red adicionales.
 - `minSdk 24`, `targetSdk 37`, Java 17.
 - Un solo `Activity`.
 
@@ -64,39 +84,65 @@ Este repositorio contiene el **PMV funcional v1.0**:
 - Android SDK Platform 37 y Build Tools correspondientes.
 - Dispositivo o emulador Android con API 24 o superior.
 - `local.properties` con la ruta del SDK. Android Studio lo genera automáticamente; no se versiona.
+- Para el flavor `colab`, una URL de túnel HTTPS activa, configurada en la app o en `local.properties`.
+- Para el flavor `offline` con modelo, el archivo `model.litertlm` (ver más abajo).
 
 ## Compilación
 
 Desde la raíz del proyecto, en PowerShell:
 
 ```powershell
-.\gradlew.bat assembleDebug --console=plain
+# Variante offline (entrega principal)
+.\gradlew.bat :app:assembleOfflineDebug --console=plain
+
+# Variante colab (evaluación funcional)
+.\gradlew.bat :app:assembleColabDebug --console=plain
 ```
 
-El APK de depuración queda en:
+Los APK quedan en:
 
 ```text
-app/build/outputs/apk/debug/app-debug.apk
+app/build/outputs/apk/offline/debug/app-offline-debug.apk
+app/build/outputs/apk/colab/debug/app-colab-debug.apk
 ```
 
 Para instalar en un dispositivo o emulador conectado:
 
 ```powershell
-adb install -r app\build\outputs\apk\debug\app-debug.apk
+adb install -r app\build\outputs\apk\offline\debug\app-offline-debug.apk
+adb install -r app\build\outputs\apk\colab\debug\app-colab-debug.apk
 ```
+
+Ambas variantes pueden convivir instaladas porque el flavor `colab` usa el sufijo de paquete `.colab`.
+
+Para fijar una URL por defecto en el flavor `colab`, añade a `local.properties` (archivo ignorado por Git):
+
+```properties
+colab.api.url=https://<tu-tunel-https>
+```
+
+Si no se define, la URL se puede introducir manualmente desde el Área de Padres.
 
 ## Pruebas
 
-Pruebas unitarias de JVM:
+Pruebas unitarias de JVM para cada flavor:
 
 ```powershell
-.\gradlew.bat testDebugUnitTest --console=plain
+.\gradlew.bat :app:testOfflineDebugUnitTest --console=plain
+.\gradlew.bat :app:testColabDebugUnitTest --console=plain
+```
+
+Para ejecutar ambas de una vez:
+
+```powershell
+.\gradlew.bat :app:testOfflineDebugUnitTest :app:testColabDebugUnitTest --console=plain
 ```
 
 Pruebas instrumentadas (requieren dispositivo o emulador encendido):
 
 ```powershell
-.\gradlew.bat connectedDebugAndroidTest --console=plain
+.\gradlew.bat :app:connectedOfflineDebugAndroidTest --console=plain
+.\gradlew.bat :app:connectedColabDebugAndroidTest --console=plain
 ```
 
 Para comprobar que el dispositivo está visible antes de las pruebas instrumentadas:
@@ -107,63 +153,68 @@ adb devices
 
 ## Aprovisionamiento del modelo local (.litertlm)
 
-El modelo de lenguaje local pesa aproximadamente **2,5 GB** (~2,4 GiB) y **no se versiona en Git**. Tampoco se empaqueta dentro del APK: la app lo lee desde su almacenamiento privado externo cuando está disponible.
+El modelo de lenguaje local pesa aproximadamente **3,6 GB** y **no se versiona en Git ni se empaqueta dentro del APK**. La app lo lee desde su almacenamiento privado externo cuando está disponible.
 
-> Enlace externo de descarga: **[ENLACE_EXTERNO_DEL_MODELO]**
+### Estado actual del modelo
 
-### 1. Descargar el modelo
+El checkpoint LoRA actual es un **modelo experimental de fase MVP**, entrenado con **418 ejemplos**. Por eso:
 
-Descarga el archivo desde el enlace anterior (Hugging Face, Google Drive u otro servicio indicado por el autor) y guárdalo en la raíz del proyecto con el nombre exacto:
+- No se sube a GitHub ni se publica todavía en Hugging Face.
+- La ejecución completamente offline en un teléfono comercial requiere optimizaciones de cuantización, memoria y empaquetado que quedan fuera de esta entrega.
+- El proyecto puede probarse de inmediato **sin el binario** gracias a los 27 cuentos de `fallback_stories.json`, o evaluarse con el flavor `colab` contra el servidor temporal.
+
+La sección siguiente describe cómo aprovisionarlo cuando se disponga del archivo exportado.
+
+### 1. Obtener el modelo
+
+Solicita el archivo al equipo del proyecto. Debe ser el FlatBuffer exportado de LiteRT-LM, no el adaptador LoRA ni un `.task`, y debe llamarse exactamente:
 
 ```text
 model.litertlm
 ```
 
-### 2. Compilar e instalar la app
+Colócalo en la raíz del proyecto.
+
+### 2. Compilar e instalar la variante offline
 
 ```powershell
-.\gradlew.bat assembleDebug --console=plain
+.\gradlew.bat :app:assembleOfflineDebug --console=plain
+adb install -r app\build\outputs\apk\offline\debug\app-offline-debug.apk
 ```
 
-Con el dispositivo o emulador conectado y la depuración USB activa:
+### 3. Copiar el modelo al dispositivo
 
 ```powershell
-.\herramientas\instalar_modelo.ps1
+adb shell mkdir -p /sdcard/Android/data/continental.valdez.miss_lia_v0/files
+adb push model.litertlm /sdcard/Android/data/continental.valdez.miss_lia_v0/files/model.litertlm
 ```
 
-Si hay varios dispositivos conectados, indica el serial:
+El paquete es `continental.valdez.miss_lia_v0` (sin sufijo, porque es el flavor `offline`). La app busca el archivo primero en su almacenamiento interno privado y después en el externo privado.
 
-```powershell
-.\herramientas\instalar_modelo.ps1 -Serial emulator-5554
-```
-
-El script:
-
-1. Instala `app/build/outputs/apk/debug/app-debug.apk`.
-2. Copia `model.litertlm` a `/sdcard/Android/data/continental.valdez.miss_lia_v0/files/model.litertlm`.
-3. Muestra el contenido del directorio en el dispositivo.
-
-### 3. Verificar la carga del modelo
+### 4. Verificar la carga del modelo
 
 ```powershell
 adb shell am start -n continental.valdez.miss_lia_v0/.MainActivity --ez litertlm_selftest true
 adb logcat -s CuentoInferenceManager
 ```
 
+En ARM64 la app intenta primero el backend GPU y cae automáticamente a CPU si no está disponible.
+
 ### Comportamiento sin modelo
 
 La app **funciona de inmediato sin el modelo**. Si `model.litertlm` no está instalado o no puede cargarse, el motor local utiliza los 27 cuentos de respaldo de `app/src/main/assets/fallback_stories.json`. Esto permite probar la experiencia completa sin descargar varios gigabytes.
 
-Al desinstalar la app se borra su almacenamiento externo privado, incluido el modelo. En ese caso hay que volver a ejecutar `herramientas/instalar_modelo.ps1`.
+Al desinstalar la app se borra su almacenamiento externo privado, incluido el modelo. En ese caso hay que volver a copiarlo con `adb push`.
 
 ## Privacidad y funcionamiento offline
 
-- **Sin permiso de `INTERNET`** en el manifiesto.
-- Sin analítica, anuncios, cuentas ni telemetría.
-- El texto del cuento se genera en el dispositivo con LiteRT-LM o se toma de los respaldos locales.
+- El flavor `offline` **no incluye el permiso `INTERNET`** en el manifiesto.
+- El flavor `colab` añade `INTERNET` únicamente para la evaluación funcional y envía el prompt del cuento al servidor configurado. No envía identidad del usuario, analítica ni telemetría.
+- Sin analítica, anuncios, cuentas ni servicios de terceros en ninguna variante.
+- El texto del cuento se genera en el dispositivo con LiteRT-LM, se toma de los respaldos locales o, solo en `colab`, llega desde el servidor temporal.
 - La voz se sintetiza con el motor TTS instalado en el dispositivo.
 - La base de datos Room y las imágenes viven localmente.
-- `local.properties`, las llaves de firma, los modelos y los archivos de build están excluidos por `.gitignore`.
+- `local.properties`, las llaves de firma, los modelos, los documentos académicos y los archivos de build están excluidos por `.gitignore`.
 
 ## Estructura del proyecto
 
@@ -176,10 +227,15 @@ app/
     java/.../data/                 Room, canon, biblioteca, motor de cuentos y TTS
     res/font/                      Nunito Regular, Medium, SemiBold y Bold
     res/drawable/                  Íconos vectoriales de la interfaz
+  src/offline/java/.../data/story/ Factory y stubs sin red; motor LiteRT-LM local
+  src/colab/java/.../data/story/   Cliente HTTP y configuración del túnel Colab
+  src/test/java/...                Pruebas unitarias comunes
+  src/testColab/java/...           Pruebas unitarias del cliente Colab
+  src/androidTest/java/...         Pruebas instrumentadas de Room y repositorio
 assets_demo/                       Imágenes fuente para preparar los recursos de la app
 demo/                              Capturas y videos ligeros de evidencia
 design/                            Referencias visuales y DESIGN.md
-herramientas/                      Instalación del modelo y preparación de imágenes
+herramientas/                      Preparación de imágenes y utilidades del proyecto
 ```
 
 ## Evidencia visual
